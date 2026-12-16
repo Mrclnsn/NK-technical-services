@@ -88,7 +88,7 @@ class NK_Widget_In_Beeld extends \Elementor\Widget_Base {
 			'type'        => \Elementor\Controls_Manager::TEXT,
 			'label_block' => true,
 			'default'     => 'Foto: Nick aan het werk',
-			'description' => 'Alt-tekst en bijschrift in de lightbox. Zonder foto staat deze tekst in het lege vlak.',
+			'description' => 'Alt-tekst en bijschrift in de lightbox.',
 		] );
 		$this->add_control( 'beelden', [
 			'label'       => 'Beelden',
@@ -219,12 +219,12 @@ class NK_Widget_In_Beeld extends \Elementor\Widget_Base {
 				<div class="nk-voor-na__laag nk-voor-na__laag--na">
 					<?php echo self::heeft_beeld( $na )
 						? nk_beeld( $na, 'full' )
-						: '<div class="nk-beeld nk-beeld--leeg" aria-hidden="true">' . nk_icoon( 'foto', 32 ) . '<span class="nk-klein">Foto NA: zelfde standpunt, na de klus</span></div>'; ?>
+						: '<div class="nk-beeld nk-beeld--leeg" aria-hidden="true">' . nk_icoon( 'foto', 32 ) . '</div>'; ?>
 				</div>
 				<div class="nk-voor-na__laag nk-voor-na__laag--voor">
 					<?php echo self::heeft_beeld( $voor )
 						? nk_beeld( $voor, 'full' )
-						: '<div class="nk-beeld nk-beeld--leeg" aria-hidden="true">' . nk_icoon( 'foto', 32 ) . '<span class="nk-klein">Foto VOOR: situatie bij aankomst</span></div>'; ?>
+						: '<div class="nk-beeld nk-beeld--leeg" aria-hidden="true">' . nk_icoon( 'foto', 32 ) . '</div>'; ?>
 				</div>
 				<div class="nk-voor-na__lijn" aria-hidden="true">
 					<span class="nk-voor-na__greep"><?php echo nk_icoon( 'schuif', 24 ); ?></span>
@@ -274,7 +274,7 @@ class NK_Widget_In_Beeld extends \Elementor\Widget_Base {
 					<?php endif; ?>
 
 					<?php
-					// Midden: play-knop bij video, foto-icoon en omschrijving bij een leeg vlak.
+					// Midden: play-knop bij video, foto-icoon bij een leeg vlak (zonder tekst).
 					$leeg = ! $heeft && $video_url === '';
 					if ( $is_video || $leeg ) :
 						?>
@@ -283,9 +283,6 @@ class NK_Widget_In_Beeld extends \Elementor\Widget_Base {
 								<span class="nk-in-beeld__play"><?php echo nk_icoon( 'play', 24 ); ?></span>
 							<?php else : ?>
 								<?php echo nk_icoon( 'foto', 32 ); ?>
-							<?php endif; ?>
-							<?php if ( $leeg && $tekst !== '' ) : ?>
-								<span class="nk-klein nk-in-beeld__hint"><?php echo esc_html( $tekst ); ?></span>
 							<?php endif; ?>
 						</span>
 					<?php endif; ?>
