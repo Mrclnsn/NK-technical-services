@@ -1,0 +1,290 @@
+/* ==========================================================================
+   NK Hero (homepage): video-achtergrond met overlay, kop en videoknop.
+   ========================================================================== */
+
+.nk-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+  isolation: isolate;
+}
+
+/* Achtergrond: video of poster, met een verloop van links (donker) naar rechts. */
+.nk-hero__beeld {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--nk-antraciet-zacht);
+}
+.nk-hero__beeld::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(32, 39, 46, .96) 0%, rgba(32, 39, 46, .85) 55%, rgba(32, 39, 46, .25) 100%);
+}
+.nk-hero__video,
+.nk-hero__poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-hero__binnen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 760px;
+  padding-block: 96px;
+}
+
+.nk-hero__inhoud {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nk-space-6);
+  max-width: 760px;
+}
+
+/* Beschikbaarheid (component Beschikbaarheid, thema Donker) */
+.nk-hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  padding: var(--nk-space-2) var(--nk-space-3);
+  background: var(--nk-antraciet-zacht);
+  border: 1px solid var(--nk-border-donker);
+  border-radius: var(--nk-radius);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.nk-hero__stip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nk-groen);
+  flex-shrink: 0;
+}
+.nk-hero__status--beperkt .nk-hero__stip { background: var(--nk-oranje); }
+.nk-hero__status--vol .nk-hero__stip { background: var(--nk-rood-tekst-donker); }
+
+.nk-hero__label { color: var(--nk-rood-tekst-donker); }
+
+.nk-hero__titel {
+  font-family: var(--nk-font-kop);
+  font-weight: 700;
+  font-size: 96px;
+  line-height: .95;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: var(--nk-on-antraciet);
+}
+
+.nk-hero__ondertitel {
+  font-family: var(--nk-font-kop);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: var(--nk-rood-tekst-donker);
+}
+
+.nk-hero__intro {
+  max-width: 640px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--nk-on-antraciet-gedempt);
+}
+
+.nk-hero__knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nk-space-4);
+}
+
+.nk-hero__bewijs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nk-space-2) var(--nk-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nk-hero__bewijs li {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.nk-hero__bewijs .nk-icoon { color: var(--nk-rood-tekst-donker); }
+
+/* Videoknop rechtsonder */
+.nk-hero__filmknop {
+  position: absolute;
+  right: var(--zijmarge);
+  bottom: 68px;
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-4);
+  padding: var(--nk-space-4);
+  background: var(--nk-antraciet);
+  border: 1px solid var(--nk-border-donker);
+  border-radius: 0;
+  color: var(--nk-on-antraciet);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.nk-hero__filmknop:hover { border-color: var(--nk-staal); background: var(--nk-antraciet-zacht); }
+.nk-hero__play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: var(--nk-rood);
+  color: #fff;
+}
+.nk-hero__filmtekst { display: flex; flex-direction: column; gap: 2px; }
+.nk-hero__filmtitel { font-weight: 600; font-size: 17px; line-height: 1.6; }
+.nk-hero__filmmeta { font-size: 14px; line-height: 1.5; color: var(--nk-on-antraciet-gedempt); }
+
+/* Pauzeknop voor de achtergrondvideo (WCAG 2.2.2) */
+.nk-hero__pauze {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: rgba(32, 39, 46, .7);
+  border: 1px solid var(--nk-border-donker);
+  border-radius: var(--nk-radius);
+  color: #fff;
+  cursor: pointer;
+}
+.nk-hero__pauze[hidden] { display: none; }
+.nk-hero__pauze-icoon {
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+.nk-hero__pauze[aria-pressed="true"] .nk-hero__pauze-icoon {
+  width: 0;
+  height: 0;
+  border-block: 7px solid transparent;
+  border-inline: 11px solid currentColor;
+  border-inline-end: 0;
+  margin-left: 3px;
+}
+
+/* Videovenster (overlay 118:12470) */
+.nk-hero__dialog {
+  width: min(960px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  background: var(--nk-antraciet-zacht);
+  color: var(--nk-on-antraciet);
+}
+.nk-hero__dialog::backdrop { background: rgba(32, 39, 46, .85); }
+.nk-hero__dialogkop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nk-space-4);
+  padding: var(--nk-space-4) var(--nk-space-6);
+  background: var(--nk-antraciet);
+}
+.nk-hero__dialogtitel { font-weight: 600; font-size: 17px; line-height: 1.6; }
+.nk-hero__sluit {
+  display: flex;
+  padding: 4px;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+.nk-hero__dialogbeeld { aspect-ratio: 16 / 9; background: var(--nk-antraciet-zacht); }
+.nk-hero__dialogbeeld video { display: block; width: 100%; height: 100%; background: #000; }
+.nk-hero__dialogleeg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nk-space-4);
+  height: 100%;
+  font-size: 14px;
+  color: var(--nk-on-antraciet-gedempt);
+  text-align: center;
+}
+.nk-hero__dialogplay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  background: #fff;
+  color: var(--nk-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-hero__dialog[open] { animation: nk-hero-in .2s ease-out; }
+  @keyframes nk-hero-in { from { opacity: 0; transform: translateY(12px); } }
+}
+
+/* ---------- Responsief ---------- */
+
+@media (max-width: 1180px) {
+  .nk-hero__titel { font-size: 80px; }
+  .nk-hero__binnen { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--nk-space-8); }
+  .nk-hero__filmknop { position: static; }
+}
+
+@media (max-width: 1024px) {
+  .nk-hero__binnen { min-height: 640px; padding-block: 72px; }
+  .nk-hero__titel { font-size: 72px; }
+}
+
+@media (max-width: 768px) {
+  /* Mobiel ontwerp: geen achtergrondbeeld, alles onder elkaar. */
+  .nk-hero__beeld,
+  .nk-hero__pauze { display: none; }
+  .nk-hero__binnen {
+    min-height: 0;
+    padding-block: 40px 48px;
+    gap: 20px;
+  }
+  .nk-hero__inhoud { gap: 20px; max-width: none; width: 100%; }
+  .nk-hero__titel { font-size: 56px; }
+  .nk-hero__ondertitel {
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.05;
+    text-transform: none;
+  }
+  .nk-hero__intro { font-size: 17px; line-height: 1.6; }
+  .nk-hero__knoppen { flex-direction: column; gap: var(--nk-space-3); width: 100%; }
+  .nk-hero__knoppen .nk-btn { width: 100%; justify-content: flex-start; }
+  .nk-hero__bewijs { display: none; }
+  .nk-hero__filmknop {
+    width: 100%;
+    gap: var(--nk-space-3);
+    padding: var(--nk-space-3);
+    background: var(--nk-antraciet-zacht);
+  }
+  .nk-hero__play { width: 40px; height: 40px; }
+  .nk-hero__play .nk-icoon { width: 20px; height: 20px; }
+}
+
+@media (max-width: 480px) {
+  .nk-hero__titel { font-size: 48px; }
+}

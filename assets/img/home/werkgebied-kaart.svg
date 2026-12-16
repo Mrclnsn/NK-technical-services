@@ -1,0 +1,6 @@
+<svg width="680" height="520" viewBox="0 0 680 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><pattern id="nk-raster" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="21" cy="21" r="1" fill="#D9DCDE"/></pattern></defs>
+<rect width="680" height="520" fill="#F3F4F5"/>
+<path d="M0 0H470C455 30 420 52 380 70C340 88 318 120 300 160C282 205 250 230 225 280C200 330 180 380 150 430C125 470 80 505 0 520V0Z" fill="#C4C8CB"/>
+<rect width="680" height="520" fill="url(#nk-raster)"/>
+</svg>
