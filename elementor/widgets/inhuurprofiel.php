@@ -1,6 +1,6 @@
 <?php
 /**
- * Inhuurprofiel en netwerk: twee omlijnde kaarten met icoon, kop, tekst en een knop of tekstlink.
+ * Inhuurprofiel en contact: twee omlijnde kaarten met icoon, kop, tekst en een knop of tekstlink.
  * Figma: 99:680, mobiel 101:1011. Hoort in een container met de klasse "nk-sectie".
  */
 
@@ -90,9 +90,9 @@ class NK_Widget_Inhuurprofiel extends \Elementor\Widget_Base {
 				[
 					'icoon'     => 'plus',
 					'titel'     => 'Staat jouw klus er niet tussen?',
-					'tekst'     => 'Vaak kan ik het zelf. En anders weet ik wie het wel kan: vaste partners voor elektra, besturing, steigerbouw en isolatie. Jij houdt één aanspreekpunt.',
-					'cta_tekst' => 'Bekijk mijn netwerk',
-					'cta_link'  => [ 'url' => nk_pagina_url( 'over-ons' ) ],
+					'tekst'     => 'Ik help bij veel meer dan wat hier staat. Vertel wat er speelt, dan kijk ik wat ik kan doen. En lukt het niet alleen, dan regel ik het met vaste partners. Jij houdt één aanspreekpunt.',
+					'cta_tekst' => 'Neem contact op',
+					'cta_link'  => [ 'url' => nk_pagina_url( 'contact' ) ],
 					'cta_stijl' => 'tekstlink',
 				],
 			],

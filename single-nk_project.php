@@ -126,7 +126,7 @@ while ( have_posts() ) :
 			];
 			?>
 			<div class="nk-cta nk-cta--antraciet">
-				<div class="nk-cta__beeld"><?php echo nk_portret(); // phpcs:ignore ?></div>
+				<div class="nk-cta__beeld"><?php echo nk_portret( '', 'large' ); // phpcs:ignore ?></div>
 				<div class="nk-cta__tekst">
 					<?php echo nk_sectiekop( 'Zelf zo’n klus?', 'Bel me, dan kijken we wat er nodig is', 'Liever eerst een offerte? Stuur een bericht met wat er speelt. Ik reageer dezelfde werkdag.', [ 'stijl' => 'display', 'donker' => true ] ); // phpcs:ignore ?>
 					<div class="nk-cta__acties">

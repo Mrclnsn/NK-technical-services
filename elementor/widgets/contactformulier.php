@@ -33,7 +33,7 @@ class NK_Widget_Contactformulier extends \Elementor\Widget_Base {
 			'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
 		] );
 		$this->add_control( 'toon_kaart', [ 'label' => 'Contactkaart tonen', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ] );
-		$this->add_control( 'portret', [ 'label' => 'Portret', 'type' => \Elementor\Controls_Manager::MEDIA, 'condition' => [ 'toon_kaart' => 'yes' ] ] );
+		$this->add_control( 'portret', [ 'label' => 'Portret', 'type' => \Elementor\Controls_Manager::MEDIA, 'description' => 'Leeg laten: het portret uit Bedrijfsgegevens (Weergave > Customizer).', 'condition' => [ 'toon_kaart' => 'yes' ] ] );
 		$this->add_control( 'naam', [ 'label' => 'Naam', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Nick Kremer', 'condition' => [ 'toon_kaart' => 'yes' ] ] );
 		$this->add_control( 'subtekst', [ 'label' => 'Tekst onder de naam', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Liever bellen? Dat is het snelst.', 'label_block' => true, 'condition' => [ 'toon_kaart' => 'yes' ] ] );
 		$this->add_control( 'whatsapp_label', [ 'label' => 'WhatsApp-regel', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'App me via WhatsApp', 'condition' => [ 'toon_kaart' => 'yes' ] ] );
@@ -138,7 +138,7 @@ class NK_Widget_Contactformulier extends \Elementor\Widget_Base {
 
 			<?php if ( $s['toon_kaart'] === 'yes' ) : ?>
 				<aside class="nk-contactkaart" aria-label="Contactgegevens">
-					<div class="nk-contactkaart__portret"><?php echo nk_beeld( $s['portret'] ?? [], 'medium_large', '', $s['naam'] ); ?></div>
+					<div class="nk-contactkaart__portret"><?php echo nk_portret( '', 'medium_large', $s['portret'] ?? [], (string) $s['naam'] ); ?></div>
 					<div>
 						<p class="nk-contactkaart__naam"><?php echo esc_html( $s['naam'] ); ?></p>
 						<?php if ( $s['subtekst'] ) : ?><p class="nk-contactkaart__sub"><?php echo esc_html( $s['subtekst'] ); ?></p><?php endif; ?>
