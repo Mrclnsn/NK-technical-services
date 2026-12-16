@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Overrides op Elementor-onderdelen. Laadt na de CSS van Elementor.
+   ========================================================================== */
+
+/* Knoppen van het thema niet laten overschrijven door de kit-CSS. */
+.elementor .nk-btn {
+  font-family: var(--nk-font-kop) !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  border-top-left-radius: 2px !important;
+  border-top-right-radius: 2px !important;
+  border-bottom-left-radius: 2px !important;
+  border-bottom-right-radius: 2px !important;
+}
+
+/* Koppen van het thema houden hun eigen lettertype. Geen kleur hier:
+   die bepaalt de widget (bijvoorbeeld rode aanhalingstekens). */
+.elementor .nk-display,
+.elementor .nk-kop-1,
+.elementor .nk-kop-2,
+.elementor .nk-kop-3 {
+  font-family: var(--nk-font-kop);
+}
+
+/* Elementor zet zelf ruimte tussen widgets in een container; secties
+   regelen hun ruimte zelf via de klassen hieronder. */
+.elementor-widget:not(:last-child) { margin-block-end: 0; }
+
+/* Sectie-containers: CSS-klasse "nk-sectie" in Geavanceerd > CSS-klassen.
+   Combineer met nk-sectie--alt (lichtgrijs) of nk-sectie--donker (antraciet). */
+.e-con.nk-sectie {
+  --padding-top: var(--nk-sectie) !important;
+  --padding-bottom: var(--nk-sectie) !important;
+}
+/* De padding-variabelen erven door naar .e-con-inner, dat in Elementor 4.4
+   zelf padding-block-start/-end uit --padding-block-* leest. Daar weer op 0,
+   anders staat de ruimte er dubbel. */
+.e-con.nk-sectie > .e-con-inner,
+.e-con.nk-kaal > .e-con-inner {
+  --padding-top: 0px;
+  --padding-bottom: 0px;
+  --padding-block-start: 0px;
+  --padding-block-end: 0px;
+}
+/* Compacte sectie (CTA): 96px, mobiel 53px. Dubbele klasse voor voorrang op .nk-sectie. */
+.e-con.nk-sectie.nk-sectie--compact {
+  --padding-top: var(--nk-sectie-compact) !important;
+  --padding-bottom: var(--nk-sectie-compact) !important;
+}
+.e-con.nk-sectie--alt { --background-color: var(--nk-surface-alt); background-color: var(--nk-surface-alt); }
+.e-con.nk-sectie--donker { --background-color: var(--nk-antraciet); background-color: var(--nk-antraciet); color: var(--nk-on-antraciet); }
+
+/* Een container zonder ruimte (voor widgets die zelf de volle breedte pakken). */
+.e-con.nk-kaal {
+  --padding-top: 0px !important;
+  --padding-bottom: 0px !important;
+  --gap: 0px !important;
+}
+
+/* Paginakop: 72px boven, 96px onder (mobiel 40/52). Dubbele klasse voor voorrang op .nk-sectie. */
+.e-con.nk-sectie.nk-sectie--kop {
+  --padding-top: 72px !important;
+  --padding-bottom: 96px !important;
+}
+@media (max-width: 768px) {
+  .e-con.nk-sectie.nk-sectie--kop {
+    --padding-top: 40px !important;
+    --padding-bottom: 52px !important;
+  }
+}

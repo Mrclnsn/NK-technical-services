@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Vaste kop (topbar + header) en footer.
+   ========================================================================== */
+
+/* ---------- Vaste kop ---------- */
+
+.nk-kop {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+}
+.admin-bar .nk-kop { top: 32px; }
+@media (max-width: 782px) { .admin-bar .nk-kop { top: 46px; } }
+
+/* Ruimte voor de vaste kop, zodat de eerste sectie er niet onder valt. */
+.nk-main { padding-top: var(--nk-kop-hoogte); }
+
+.nk-topbar {
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet-gedempt);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  max-height: 37px;
+  transition: max-height .2s ease;
+}
+.nk-topbar__binnen {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nk-space-4);
+  padding-block: var(--nk-space-2);
+}
+.nk-topbar__binnen p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.nk-header {
+  background: var(--nk-surface);
+  border-bottom: 1px solid var(--nk-border);
+}
+.nk-header__binnen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 104px;
+  transition: height .2s ease;
+}
+.nk-header__logo img {
+  width: 80px;
+  height: 72px;
+  object-fit: contain;
+  transition: width .2s ease, height .2s ease;
+}
+
+/* Bij scrollen: header 104 naar 80 px, logo 80 naar 64 px, topbar weg. */
+.nk-kop.is-gescrold .nk-topbar { max-height: 0; }
+.nk-kop.is-gescrold .nk-header__binnen { height: 80px; }
+.nk-kop.is-gescrold .nk-header__logo img { width: 64px; height: 58px; }
+
+.nk-nav {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+}
+.nk-nav__lijst {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Navlink: label met rode streep eronder bij hover en actief. */
+.nk-navlink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 8px;
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--nk-ink);
+}
+.nk-navlink::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--nk-rood);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .2s ease;
+}
+.nk-navlink:hover::after,
+.nk-navlink.is-actief::after,
+.nk-nav__item--mega.is-open > .nk-navlink::after { transform: scaleX(1); }
+.nk-navlink .nk-icoon { transition: transform .2s; }
+.nk-nav__item--mega.is-open > .nk-navlink .nk-icoon { transform: rotate(180deg); }
+
+.nk-header__mobiel { display: none; }
+
+@media (max-width: 1180px) {
+  .nk-nav, .nk-nav__lijst { gap: 28px; }
+}
+
+@media (max-width: 1024px) {
+  .nk-topbar { display: none; }
+  .nk-nav { display: none; }
+  .nk-header__binnen { height: 76px; }
+  .nk-header__logo img { width: 58px; height: 52px; }
+  .nk-kop.is-gescrold .nk-header__binnen { height: 64px; }
+  .nk-kop.is-gescrold .nk-header__logo img { width: 52px; height: 47px; }
+  :root { --nk-kop-hoogte: 77px; }
+
+  .nk-header__mobiel {
+    display: flex;
+    align-items: center;
+    gap: var(--nk-space-2);
+  }
+  .nk-header__belicoon,
+  .nk-header__menuknop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--nk-border-sterk);
+    background: var(--nk-surface);
+    color: var(--nk-ink);
+    cursor: pointer;
+  }
+  .nk-header__belicoon { background: var(--nk-rood); border-color: var(--nk-rood); color: #fff; }
+  .nk-header__belicoon .nk-icoon,
+  .nk-header__menuknop .nk-icoon { width: 22px; height: 22px; }
+}
+
+/* ---------- Footer ---------- */
+
+.nk-footer {
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+  padding-block: 80px 40px;
+}
+.nk-footer ul { list-style: none; margin: 0; padding: 0; }
+.nk-footer a { text-decoration: none; }
+.nk-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.nk-footer__kolommen {
+  display: grid;
+  grid-template-columns: 260px repeat(3, minmax(0, 1fr)) 220px;
+  gap: var(--nk-space-12);
+  padding-bottom: 56px;
+  border-bottom: 1px solid var(--nk-border-donker);
+}
+
+.nk-footer__merk {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--nk-on-antraciet-gedempt);
+}
+.nk-footer__merk img { width: 104px; height: 93px; object-fit: contain; }
+
+.nk-footer__socials { display: flex; gap: var(--nk-space-2); }
+.nk-footer__socials a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--nk-border-donker);
+  border-radius: var(--nk-radius);
+  color: var(--nk-on-antraciet);
+  transition: border-color .2s, background-color .2s;
+}
+.nk-footer__socials a:hover { border-color: var(--nk-staal-licht); background: var(--nk-antraciet-zacht); }
+
+.nk-footer__kolom ul { display: flex; flex-direction: column; gap: var(--nk-space-3); }
+.nk-footer__kop {
+  margin-bottom: var(--nk-space-3);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nk-on-antraciet-gedempt);
+}
+.nk-footer__kolom--contact { overflow-wrap: anywhere; }
+
+.nk-footer__onder {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nk-space-2) var(--nk-space-6);
+  padding-top: 40px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--nk-on-antraciet-gedempt);
+}
+
+@media (max-width: 1024px) {
+  .nk-footer__kolommen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nk-footer__merk { grid-column: 1 / -1; }
+}
+.nk-footer__mobiel { display: none; }
+
+@media (max-width: 768px) {
+  /* Compacte footer; onderaan ruimte voor de mobiele actiebalk. */
+  .nk-footer { padding-block: 48px 120px; }
+  .nk-footer__kolommen { display: none; }
+  .nk-footer__mobiel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .nk-footer__mobiel img { width: 73px; height: 65px; object-fit: contain; }
+  .nk-footer__slogan { color: var(--nk-on-antraciet-gedempt); }
+  .nk-footer__snelmenu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    font-weight: 600;
+  }
+  .nk-footer__onder {
+    flex-direction: column;
+    gap: 0;
+    padding-top: 20px;
+    color: var(--nk-staal);
+  }
+}

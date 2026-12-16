@@ -1,0 +1,306 @@
+/* ==========================================================================
+   NK Technical Services: tokens, basis, typografie, knoppen en breedte.
+   Waarden komen uit de Figma-variabelen en tekststijlen van het ontwerp.
+   ========================================================================== */
+
+:root {
+  /* Kleuren */
+  --nk-antraciet: #20272e;
+  --nk-antraciet-zacht: #2a323a;
+  --nk-rood: #bd1c1e;
+  --nk-rood-hover: #9a1416;
+  --nk-rood-tekst: #bd1c1e;
+  --nk-rood-tekst-donker: #ff7a7c;
+  --nk-staal: #74787b;
+  --nk-staal-licht: #c4c8cb;
+  --nk-ink: #20272e;
+  --nk-ink-gedempt: #5a6066;
+  --nk-surface: #ffffff;
+  --nk-surface-alt: #f3f4f5;
+  --nk-border: #d9dcde;
+  --nk-border-sterk: #74787b;
+  --nk-border-donker: #3a434c;
+  --nk-on-antraciet: #ffffff;
+  --nk-on-antraciet-gedempt: #c4c8cb;
+  --nk-groen: #2e9e5b;
+  --nk-oranje: #e39b17;
+
+  /* Ruimte */
+  --nk-space-1: 4px;
+  --nk-space-2: 8px;
+  --nk-space-3: 12px;
+  --nk-space-4: 16px;
+  --nk-space-6: 24px;
+  --nk-space-8: 32px;
+  --nk-space-12: 48px;
+  --nk-space-16: 64px;
+  --nk-sectie: 112px;  /* verticale ruimte van een sectie op desktop */
+  --nk-sectie-compact: 96px;
+  --nk-radius: 2px;
+
+  /* Lettertypes */
+  --nk-font-kop: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --nk-font-tekst: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Breedte: inhoud 1200px, plus de zijmarge aan beide kanten. */
+  --zijmarge: 24px;
+  --max-width: calc(1200px + 2 * var(--zijmarge));
+
+  /* Hoogte van de vaste kop (topbar + header), voor ankers en de ruimte bovenaan. */
+  --nk-kop-hoogte: 141px;
+}
+
+@media (max-width: 1024px) {
+  :root { --zijmarge: 32px; --nk-sectie: 88px; --nk-sectie-compact: 72px; }
+}
+@media (max-width: 768px) {
+  /* Mobiel ontwerp (390): 24px zijmarge. */
+  :root { --zijmarge: 24px; --nk-sectie: 64px; --nk-sectie-compact: 53px; --nk-kop-hoogte: 77px; }
+}
+
+/* ---------- Basis ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip; /* vangnet tegen horizontaal scrollen; geen sticky in dit thema */
+  scroll-padding-top: var(--nk-kop-hoogte);
+}
+
+body {
+  margin: 0;
+  font-family: var(--nk-font-tekst);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-ink);
+  background: var(--nk-surface);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img, svg, video { max-width: 100%; height: auto; }
+img { display: block; }
+
+a { color: inherit; }
+
+h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--nk-rood);
+  outline-offset: 3px;
+}
+
+.nk-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.nk-skiplink {
+  position: absolute;
+  left: 16px; top: -100px;
+  z-index: 1000;
+  padding: 12px 16px;
+  background: var(--nk-antraciet);
+  color: #fff;
+}
+.nk-skiplink:focus { top: 16px; }
+
+.nk-icoon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+
+/* ---------- Typografie (tekststijlen uit Figma) ---------- */
+
+.nk-display,
+.nk-kop-1,
+.nk-kop-2,
+.nk-kop-3,
+.nk-label,
+.nk-knoptekst {
+  font-family: var(--nk-font-kop);
+}
+
+.nk-display {
+  font-weight: 700;
+  font-size: clamp(44px, 5.2vw, 64px);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.nk-kop-1 {
+  font-weight: 700;
+  font-size: clamp(32px, 3.6vw, 44px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.nk-kop-2 {
+  font-weight: 600;
+  font-size: clamp(26px, 2.6vw, 32px);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.nk-kop-3 {
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.nk-label {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nk-rood-tekst);
+}
+
+.nk-intro {
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--nk-ink-gedempt);
+}
+
+.nk-tekst { font-size: 17px; line-height: 1.6; }
+.nk-tekst-sterk { font-size: 17px; line-height: 1.6; font-weight: 600; }
+.nk-klein { font-size: 14px; line-height: 1.5; }
+
+@media (max-width: 768px) {
+  .nk-intro { font-size: 18px; }
+  .nk-tekst, .nk-tekst-sterk { font-size: 16px; }
+}
+
+/* Opgemaakte tekst uit een WYSIWYG-veld */
+.nk-opmaak > * + * { margin-top: 1em; }
+.nk-opmaak ul { padding-left: 1.2em; }
+.nk-opmaak a { color: var(--nk-rood-tekst); text-underline-offset: 3px; }
+
+/* ---------- Sectiekop (nk_sectiekop) ---------- */
+
+.nk-sectiekop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-4);
+  max-width: 760px;
+}
+.nk-sectiekop .nk-label { margin-bottom: var(--nk-space-1); }
+.nk-sectiekop--midden { margin-inline: auto; text-align: center; align-items: center; }
+.nk-sectiekop--donker { color: var(--nk-on-antraciet); }
+.nk-sectiekop--donker .nk-label { color: var(--nk-rood-tekst-donker); }
+.nk-sectiekop--donker .nk-intro { color: var(--nk-on-antraciet-gedempt); }
+
+/* ---------- Knoppen (component Knop) ---------- */
+
+.nk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nk-space-2);
+  min-height: 48px;
+  padding: 14px 24px;
+  border: 2px solid transparent;
+  border-radius: var(--nk-radius);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.nk-btn--primair { background: var(--nk-rood); border-color: var(--nk-rood); color: #fff; }
+.nk-btn--primair:hover { background: var(--nk-rood-hover); border-color: var(--nk-rood-hover); }
+.nk-btn--secundair { background: transparent; border-color: var(--nk-border-sterk); color: var(--nk-ink); }
+.nk-btn--secundair:hover { background: var(--nk-antraciet); border-color: var(--nk-antraciet); color: #fff; }
+.nk-btn--antraciet { background: transparent; border-color: var(--nk-staal-licht); color: #fff; }
+.nk-btn--antraciet:hover { background: #fff; border-color: #fff; color: var(--nk-ink); }
+
+/* Tekstlink met pijl (component Tekstlink): Barlow semibold 17, kleur van de omgeving.
+   Widgets kunnen dit per blok verfijnen. */
+.nk-pijllink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--nk-font-tekst);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nk-pijllink .nk-icoon { width: 20px; height: 20px; transition: transform .2s; }
+.nk-pijllink:hover .nk-icoon { transform: translateX(4px); }
+
+/* ---------- Beelden en placeholders ---------- */
+
+.nk-beeld { width: 100%; height: 100%; object-fit: cover; }
+.nk-beeld--leeg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nk-surface-alt);
+  color: var(--nk-staal);
+  min-height: 160px;
+}
+
+/* ---------- Breedte: het thema bepaalt, niet Elementor ---------- */
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--zijmarge);
+}
+
+/* Bij .container zit de marge in de max-width. Bij Elementor zit de marge op
+   .e-con en de max-width op .e-con-inner. Daarom hier de marge eraf. */
+.e-con {
+  --container-max-width: calc(var(--max-width) - 2 * var(--zijmarge)) !important;
+}
+.e-con-boxed.e-parent {
+  --padding-left: var(--zijmarge) !important;
+  --padding-right: var(--zijmarge) !important;
+}
+
+/* Volle schermbreedte vanuit een boxed container (hero, banden).
+   100vw telt een zichtbare scrollbalk mee (Windows, Mac met muis) en wordt
+   dan te breed. main.js zet --nk-vw op de breedte zonder scrollbalk. */
+.nk-volle-breedte {
+  width: var(--nk-vw, 100vw);
+  margin-left: calc(50% - var(--nk-vw, 100vw) / 2);
+  margin-right: calc(50% - var(--nk-vw, 100vw) / 2);
+}
+/* In een Full Width container is uitbreken niet nodig: gewoon de volle breedte. */
+.e-con-full .nk-volle-breedte {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Sectie-achtergronden, voor widgets die zelf een hele sectie vormen. */
+.nk-sectie { padding-block: var(--nk-sectie); }
+.nk-sectie--alt { background: var(--nk-surface-alt); }
+.nk-sectie--donker { background: var(--nk-antraciet); color: var(--nk-on-antraciet); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
