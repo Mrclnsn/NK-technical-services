@@ -190,8 +190,11 @@ class NK_Widget_Uitgelichte_Case extends \Elementor\Widget_Base {
 		$label_voor = (string) $s['label_voor'];
 		$label_na   = (string) $s['label_na'];
 		$project    = ( $s['projectbron'] ?? 'cms' ) !== 'handmatig' && ( $s['project_link_tekst'] ?? '' ) !== '' ? $c['url'] : '';
+		$voorna     = nk_project_voorna( $c, $label_voor, $label_na );
+		// Staande foto's: schuif links, tekst rechts. Anders blijft er naast een smalle schuif veel leegte over.
+		$staand = preg_match( '/--nk-voorna-r:\s*([0-9.]+)/', $voorna, $m ) && (float) $m[1] < 1;
 		?>
-		<div class="nk-case">
+		<div class="nk-case<?php echo $staand ? ' nk-case--staand' : ''; ?>">
 			<div class="nk-case__kopregel">
 				<?php echo nk_sectiekop( (string) $s['label'], $c['titel'], $c['intro'] ); ?>
 				<?php if ( $s['link_tekst'] !== '' && ! empty( $s['link']['url'] ) ) : ?>
@@ -200,7 +203,7 @@ class NK_Widget_Uitgelichte_Case extends \Elementor\Widget_Base {
 			</div>
 
 			<?php
-			echo nk_project_voorna( $c, $label_voor, $label_na ); // phpcs:ignore
+			echo $voorna; // phpcs:ignore
 			echo nk_project_resultaat( $c ); // phpcs:ignore
 			?>
 

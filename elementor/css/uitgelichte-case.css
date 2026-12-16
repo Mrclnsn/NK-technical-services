@@ -190,3 +190,42 @@
   gap: var(--nk-space-4) var(--nk-space-8);
 }
 .nk-case__voet .nk-case__meta { margin: 0; }
+
+/* Elementor zet kolomcontainers op telefoon op flex-wrap: wrap. Dan berekent de browser
+   de hoogte van het blok met de schuif (aspect-ratio) te laag en loopt de onderkant over
+   het volgende blok. Volle breedte geeft een vaste breedte en dus de juiste hoogte. */
+.elementor-widget-nk_uitgelichte_case { width: 100%; }
+
+/* Staande foto's (verhouding smaller dan 1): schuif links, kop, resultaten en link rechts,
+   verticaal gecentreerd naast de foto. Op telefoon weer onder elkaar, met de kop bovenaan. */
+.nk-case.nk-case--staand {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas: "beeld ." "beeld kop" "beeld resultaat" "beeld voet" "beeld .";
+  gap: 0 96px;
+}
+.nk-case--staand > .nk-case__kopregel { grid-area: kop; flex-direction: column; align-items: flex-start; }
+.nk-case--staand > .nk-voorna { grid-area: beeld; }
+.nk-case.nk-case--staand .nk-voorna[style*="--nk-voorna-r"] { margin-inline: 0; }
+.nk-case--staand > .nk-case__resultaat { grid-area: resultaat; flex-wrap: wrap; gap: var(--nk-space-8); margin-top: var(--nk-space-12); }
+.nk-case--staand .nk-resultaat { width: auto; flex: 1 1 140px; }
+.nk-case--staand .nk-resultaat__cijfer { font-size: 52px; } /* smallere kolom: drie cijfers naast elkaar */
+.nk-case--staand .nk-case__quote { flex-basis: 100%; }
+.nk-case--staand > .nk-case__voet { grid-area: voet; margin-top: var(--nk-space-12); padding-top: var(--nk-space-6); border-top: 1px solid var(--nk-border); }
+
+@media (max-width: 1180px) {
+  .nk-case.nk-case--staand { column-gap: 64px; }
+}
+
+@media (max-width: 768px) {
+  .nk-case.nk-case--staand {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "kop" "beeld" "resultaat" "voet";
+    row-gap: 20px;
+  }
+  .nk-case--staand > .nk-case__resultaat,
+  .nk-case--staand > .nk-case__voet { margin-top: 0; }
+  .nk-case--staand > .nk-case__voet { padding-top: 0; border-top: 0; }
+}

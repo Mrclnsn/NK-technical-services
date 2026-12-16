@@ -24,15 +24,8 @@
 .nk-probleem .nk-pijllink .nk-icoon { width: 20px; height: 20px; }
 .nk-probleem .nk-pijllink:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* Kopregel met tandmotief rechtsonder */
-.nk-probleem__kopregel {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--nk-space-6);
-}
-.nk-probleem__tanden { display: flex; gap: 12px; flex-shrink: 0; }
-.nk-probleem__tanden span { width: 12px; height: 12px; background: var(--nk-rood); }
+/* Kopregel */
+.nk-probleem__kopregel { display: flex; }
 
 /* Tegels */
 .nk-probleem__tegels {
@@ -48,8 +41,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--nk-space-6);
-  min-height: 457px;
+  gap: var(--nk-space-8);
   padding: var(--nk-space-8);
   background: var(--nk-antraciet-zacht);
   border: 1px solid var(--nk-border-donker);
@@ -58,17 +50,8 @@
 .nk-probleem__tegel:hover { border-color: var(--nk-staal); }
 .nk-probleem__tegel:focus-within { border-color: var(--nk-staal-licht); }
 
-.nk-probleem__boven { display: flex; flex-direction: column; gap: var(--nk-space-6); padding-bottom: var(--nk-space-6); }
-.nk-probleem__tegelkop { display: flex; align-items: center; justify-content: space-between; }
+.nk-probleem__boven { display: flex; flex-direction: column; gap: var(--nk-space-6); }
 .nk-probleem__icoon { display: flex; color: var(--nk-rood-tekst-donker); }
-.nk-probleem__nummer {
-  font-family: var(--nk-font-kop);
-  font-weight: 600;
-  font-size: 32px;
-  line-height: 1.05;
-  letter-spacing: .01em;
-  color: var(--nk-staal);
-}
 .nk-probleem__inhoud { display: flex; flex-direction: column; gap: var(--nk-space-3); }
 .nk-probleem__inhoud .nk-label { color: var(--nk-rood-tekst-donker); }
 .nk-probleem__inhoud .nk-kop-3 { color: var(--nk-on-antraciet); }
@@ -117,14 +100,28 @@ a.nk-probleem__extra:hover { color: var(--nk-on-antraciet); text-decoration: und
   .nk-dienstregel:hover > .nk-icoon { transform: translateX(4px); }
 }
 
-/* Dienstenoverzicht */
+/* Dienstenoverzicht: eigen lichte band onder de donkere tegels, van rand tot rand.
+   De band loopt door tot de onderkant van de (donkere) sectie: de negatieve marge
+   heft de onderste sectieruimte op, de achtergrond breekt uit naar de schermbreedte. */
 .nk-probleem__diensten {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--nk-space-6);
-  padding-top: var(--nk-space-12);
-  border-top: 1px solid var(--nk-border-donker);
+  gap: var(--nk-space-8);
+  margin-top: calc(var(--nk-sectie) - var(--nk-space-12));
+  margin-bottom: calc(-1 * var(--nk-sectie));
+  padding-block: var(--nk-sectie);
+  color: var(--nk-ink);
 }
+.nk-probleem__diensten::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: var(--nk-surface-alt);
+}
+.nk-probleem__diensten .nk-pijllink { color: var(--nk-ink); }
 .nk-probleem__dienstenkop {
   display: flex;
   align-items: flex-end;
@@ -132,8 +129,8 @@ a.nk-probleem__extra:hover { color: var(--nk-on-antraciet); text-decoration: und
   gap: var(--nk-space-4);
 }
 .nk-probleem__dienstenkop > div { display: flex; flex-direction: column; gap: var(--nk-space-2); }
-.nk-probleem__dienstenkop .nk-label { color: var(--nk-rood-tekst-donker); }
-.nk-probleem__dienstenkop .nk-kop-2 { color: var(--nk-on-antraciet); }
+.nk-probleem__dienstenkop .nk-label { color: var(--nk-rood); }
+.nk-probleem__dienstenkop .nk-kop-1 { color: var(--nk-ink); }
 .nk-probleem .nk-probleem__mobiellink { display: none; }
 
 .nk-probleem__kolommen {
@@ -144,14 +141,14 @@ a.nk-probleem__extra:hover { color: var(--nk-on-antraciet); text-decoration: und
 .nk-probleem__groep ul { margin: 0; padding: 0; list-style: none; }
 .nk-probleem__groepkop {
   padding-bottom: var(--nk-space-2);
-  border-bottom: 1px solid var(--nk-border-donker);
+  border-bottom: 1px solid var(--nk-border);
   font-family: var(--nk-font-kop);
   font-weight: 600;
   font-size: 14px;
   line-height: 1.2;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--nk-staal-licht);
+  color: var(--nk-ink-gedempt);
 }
 
 .nk-dienstregel {
@@ -160,22 +157,22 @@ a.nk-probleem__extra:hover { color: var(--nk-on-antraciet); text-decoration: und
   gap: var(--nk-space-4);
   min-height: 80px;
   padding-block: var(--nk-space-4);
-  border-bottom: 1px solid var(--nk-border-donker);
-  color: var(--nk-on-antraciet);
+  border-bottom: 1px solid var(--nk-border);
+  color: var(--nk-ink);
   text-decoration: none;
 }
 .nk-dienstregel__tekst { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--nk-space-1); min-width: 0; }
 .nk-dienstregel__kop { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--nk-space-3); font-family: var(--nk-font-kop); font-weight: 600; }
 .nk-dienstregel__naam { font-size: 24px; line-height: 1.15; }
-.nk-dienstregel__tag { font-size: 14px; line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; color: var(--nk-staal-licht); }
-.nk-dienstregel__uitleg { font-size: 14px; line-height: 1.5; color: var(--nk-on-antraciet-gedempt); }
+.nk-dienstregel__tag { font-size: 14px; line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; color: var(--nk-ink-gedempt); }
+.nk-dienstregel__uitleg { font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
+.nk-dienstregel > .nk-icoon { color: var(--nk-rood); }
 a.nk-dienstregel:hover .nk-dienstregel__naam { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
 /* ---------- Responsief ---------- */
 
 @media (max-width: 1180px) {
   .nk-probleem__tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nk-probleem__tegel { min-height: 0; }
 }
 
 @media (max-width: 1024px) {
@@ -184,11 +181,10 @@ a.nk-dienstregel:hover .nk-dienstregel__naam { text-decoration: underline; text-
 
 @media (max-width: 768px) {
   .nk-probleem { gap: var(--nk-space-4); }
-  .nk-probleem__tanden { display: none; }
   .nk-probleem .nk-sectiekop .nk-kop-1 { font-size: 36px; }
   .nk-probleem .nk-sectiekop .nk-intro { font-size: 17px; line-height: 1.6; }
   .nk-probleem__tegels { grid-template-columns: 1fr; gap: var(--nk-space-4); }
-  .nk-probleem__diensten { gap: var(--nk-space-4); margin-top: var(--nk-space-2); padding-top: var(--nk-space-8); }
+  .nk-probleem__diensten { gap: var(--nk-space-4); margin-top: calc(var(--nk-sectie) - var(--nk-space-4)); }
   .nk-probleem__dienstenkop .nk-pijllink { display: none; }
   .nk-probleem .nk-probleem__mobiellink { display: inline-flex; align-self: flex-start; }
   .nk-dienstregel { min-height: 0; }

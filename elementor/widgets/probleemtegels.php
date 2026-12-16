@@ -50,13 +50,6 @@ class NK_Widget_Probleemtegels extends \Elementor\Widget_Base {
 			'type'    => $cm::TEXTAREA,
 			'default' => 'Kies wat er speelt. Je hebt altijd Nick aan de lijn, van een losse storing tot de leiding over een complete stop.',
 		] );
-		$this->add_control( 'tandmotief', [
-			'label'        => 'Tandmotief tonen',
-			'type'         => $cm::SWITCHER,
-			'default'      => 'yes',
-			'return_value' => 'yes',
-			'description'  => 'Maximaal één keer per pagina.',
-		] );
 		$this->end_controls_section();
 
 		// Tegels
@@ -246,9 +239,6 @@ class NK_Widget_Probleemtegels extends \Elementor\Widget_Base {
 		<div class="nk-probleem">
 			<div class="nk-probleem__kopregel">
 				<?php echo nk_sectiekop( (string) $s['label'], (string) $s['titel'], (string) $s['intro'], [ 'donker' => true ] ); ?>
-				<?php if ( $s['tandmotief'] === 'yes' ) : ?>
-					<span class="nk-probleem__tanden" aria-hidden="true"><?php echo str_repeat( '<span></span>', 8 ); ?></span>
-				<?php endif; ?>
 			</div>
 
 			<?php if ( ! empty( $s['tegels'] ) ) : ?>
@@ -256,10 +246,7 @@ class NK_Widget_Probleemtegels extends \Elementor\Widget_Base {
 					<?php foreach ( $s['tegels'] as $i => $tegel ) : ?>
 						<li class="nk-probleem__tegel">
 							<div class="nk-probleem__boven">
-								<div class="nk-probleem__tegelkop">
-									<span class="nk-probleem__icoon"><?php echo nk_icoon( (string) $tegel['icoon'], 32 ); ?></span>
-									<span class="nk-probleem__nummer" aria-hidden="true"><?php echo esc_html( str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT ) ); ?></span>
-								</div>
+								<span class="nk-probleem__icoon"><?php echo nk_icoon( (string) $tegel['icoon'], 32 ); ?></span>
 								<div class="nk-probleem__inhoud">
 									<?php if ( $tegel['label'] !== '' ) : ?>
 										<p class="nk-label"><?php echo esc_html( $tegel['label'] ); ?></p>
@@ -298,7 +285,7 @@ class NK_Widget_Probleemtegels extends \Elementor\Widget_Base {
 								<p class="nk-label"><?php echo esc_html( $s['diensten_label'] ); ?></p>
 							<?php endif; ?>
 							<?php if ( $s['diensten_titel'] !== '' ) : ?>
-								<h3 class="nk-kop-2"><?php echo esc_html( $s['diensten_titel'] ); ?></h3>
+								<h2 class="nk-kop-1"><?php echo esc_html( $s['diensten_titel'] ); ?></h2>
 							<?php endif; ?>
 						</div>
 						<?php if ( $s['diensten_link_tekst'] !== '' && ! empty( $s['diensten_link']['url'] ) ) : ?>

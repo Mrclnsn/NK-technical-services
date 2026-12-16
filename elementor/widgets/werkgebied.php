@@ -85,6 +85,14 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 			'default'   => 'Westerbork · thuisbasis',
 			'condition' => [ 'projectbron' => 'cms' ],
 		] );
+		$this->add_control( 'inzoomen', [
+			'label'        => 'Inzoomen op de pins',
+			'type'         => $cm::SWITCHER,
+			'default'      => 'yes',
+			'return_value' => 'yes',
+			'description'  => 'Vergroot de kaart rond de projecten, zodat ze niet allemaal in een hoekje staan. Met projecten op zee zoomt de kaart vanzelf minder ver in.',
+			'condition'    => [ 'projectbron' => 'cms' ],
+		] );
 		$this->add_control( 'zee_label', [
 			'label'   => 'Label zee',
 			'type'    => $cm::TEXT,
@@ -291,6 +299,47 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		return $pins;
 	}
 
+	/**
+	 * Inzoomen: de grootste vergroting (tot 1,8x) waarbij alle pins nog ruim binnen de kaart vallen.
+	 * Een punt p komt op o + (p - o) * z; o ligt tussen 0 en 100, zodat de ondergrond de kaart blijft vullen.
+	 */
+	private function zoom( array $pins ): ?array {
+		if ( count( $pins ) < 2 ) {
+			return null;
+		}
+		$xs = array_column( $pins, 'x' );
+		$ys = array_column( $pins, 'y' );
+		$oorsprong = function ( float $min, float $max, float $z ): float {
+			$o = ( 50 - ( $min + $max ) / 2 * $z ) / ( 1 - $z );
+			return max( 0, min( 100, $o ) );
+		};
+		for ( $z = 1.8; $z > 1.05; $z -= 0.05 ) {
+			$ox = $oorsprong( min( $xs ), max( $xs ), $z );
+			$oy = $oorsprong( min( $ys ), max( $ys ), $z );
+			$past = true;
+			foreach ( $pins as $pin ) {
+				$x = $ox + ( $pin['x'] - $ox ) * $z;
+				$y = $oy + ( $pin['y'] - $oy ) * $z;
+				// Ruimte voor labels links en rechts, en voor de stip boven en onder.
+				if ( $x < 12 || $x > 88 || $y < 10 || $y > 90 ) {
+					$past = false;
+					break;
+				}
+			}
+			if ( $past ) {
+				return [ 'z' => round( $z, 2 ), 'ox' => round( $ox, 2 ), 'oy' => round( $oy, 2 ) ];
+			}
+		}
+		return null;
+	}
+
+	private function zoom_plek( array $zoom, float $x, float $y ): array {
+		return [
+			round( $zoom['ox'] + ( $x - $zoom['ox'] ) * $zoom['z'], 2 ),
+			round( $zoom['oy'] + ( $y - $zoom['oy'] ) * $zoom['z'], 2 ),
+		];
+	}
+
 	// Pins en projectkaarten, uit het CMS of uit de handmatige invoer.
 	private function gegevens( array $s ): array {
 		if ( ( $s['projectbron'] ?? 'cms' ) !== 'handmatig' ) {
@@ -315,6 +364,13 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 				];
 			}
 			$pins    = $this->uit_elkaar( $pins );
+			$zoom    = ( $s['inzoomen'] ?? 'yes' ) === 'yes' ? $this->zoom( $pins ) : null;
+			if ( $zoom ) {
+				foreach ( $pins as &$pin ) {
+					[ $pin['x'], $pin['y'] ] = $this->zoom_plek( $zoom, $pin['x'], $pin['y'] );
+				}
+				unset( $pin );
+			}
 			$plekken = array_column( array_filter( $pins, fn( $pin ) => ! empty( $pin['id'] ) ), null, 'id' );
 			$kaarten = nk_projecten( [ 'op_home' => true ] );
 			foreach ( $kaarten as &$k ) {
@@ -325,7 +381,7 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 				}
 			}
 			unset( $k );
-			return [ $pins, $kaarten, $aantal ];
+			return [ $pins, $kaarten, $aantal, $zoom ];
 		}
 
 		$pins = [];
@@ -353,13 +409,17 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 				'y'       => $k['kaart_y'] ?? '',
 			] );
 		}
-		return [ $pins, $kaarten, array_count_values( array_column( $pins, 'type' ) ) ];
+		return [ $pins, $kaarten, array_count_values( array_column( $pins, 'type' ) ), null ];
 	}
 
 	protected function render(): void {
 		$s    = $this->get_settings_for_display();
 		$link = $this->link( $s );
-		[ $pins, $kaarten, $tellers ] = $this->gegevens( $s );
+		[ $pins, $kaarten, $tellers, $zoom ] = $this->gegevens( $s );
+		// Bij inzoomen schaalt de ondergrond mee vanuit hetzelfde punt als de pins.
+		$ondergrond_stijl = $zoom ? sprintf( ' style="transform:scale(%s);transform-origin:%s%% %s%%"', $zoom['z'], $zoom['ox'], $zoom['oy'] ) : '';
+		$zee              = $zoom ? $this->zoom_plek( $zoom, 10.3, 17.3 ) : [ 10.3, 17.3 ];
+		$zee_zichtbaar    = $zee[0] >= 0 && $zee[0] <= 80 && $zee[1] >= 2 && $zee[1] <= 90;
 		$aantal = fn( string $type ) => (string) ( $tellers[ $type ] ?? 0 );
 		$legenda = [
 			'onshore'  => str_replace( '{aantal}', $aantal( 'onshore' ), (string) $s['legenda_onshore'] ),
@@ -385,9 +445,9 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 				</div>
 
 				<div class="nk-werkgebied__kaart" role="group" aria-label="<?php echo esc_attr( 'Kaart: ' . $s['titel'] ); ?>">
-					<img class="nk-werkgebied__ondergrond" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/home/werkgebied-kaart.svg' ); ?>" alt="" width="680" height="520" loading="lazy">
-					<?php if ( $s['zee_label'] !== '' ) : ?>
-						<span class="nk-werkgebied__zee" aria-hidden="true"><?php echo esc_html( $s['zee_label'] ); ?></span>
+					<img class="nk-werkgebied__ondergrond" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/home/werkgebied-kaart.svg' ); ?>" alt="" width="680" height="520" loading="lazy"<?php echo $ondergrond_stijl; // phpcs:ignore ?>>
+					<?php if ( $s['zee_label'] !== '' && $zee_zichtbaar ) : ?>
+						<span class="nk-werkgebied__zee" aria-hidden="true"<?php echo $zoom ? sprintf( ' style="left:%s%%;top:%s%%"', $zee[0], $zee[1] ) : ''; // phpcs:ignore ?>><?php echo esc_html( $s['zee_label'] ); ?></span>
 					<?php endif; ?>
 					<?php foreach ( $pins as $pin ) : ?>
 						<?php
