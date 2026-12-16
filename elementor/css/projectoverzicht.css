@@ -74,7 +74,7 @@
 .nk-projectoverzicht__link:hover .nk-icoon { transform: translateX(4px); }
 
 /* Voor/na-slider */
-.nk-voorna {
+.nk-projectoverzicht .nk-voorna {
   position: relative;
   aspect-ratio: 744 / 397;
   overflow: hidden;
@@ -82,17 +82,17 @@
   user-select: none;
 }
 /* Verhouding komt uit de foto's zelf (inline style); de schuif vult de kolom. */
-.nk-voorna__na,
-.nk-voorna__voor {
+.nk-projectoverzicht .nk-voorna__na,
+.nk-projectoverzicht .nk-voorna__voor {
   position: absolute;
   inset: 0;
 }
-.nk-voorna__voor { clip-path: inset(0 calc(100% - var(--nk-voorna-pos, 50%)) 0 0); }
-.nk-voorna .nk-beeld { height: 100%; min-height: 0; }
-.nk-voorna__na .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
-.nk-voorna__voor .nk-beeld--leeg { background: var(--nk-staal); color: var(--nk-staal-licht); }
+.nk-projectoverzicht .nk-voorna__voor { clip-path: inset(0 calc(100% - var(--nk-voorna-pos, 50%)) 0 0); }
+.nk-projectoverzicht .nk-voorna .nk-beeld { height: 100%; min-height: 0; }
+.nk-projectoverzicht .nk-voorna__na .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+.nk-projectoverzicht .nk-voorna__voor .nk-beeld--leeg { background: var(--nk-staal); color: var(--nk-staal-licht); }
 
-.nk-voorna__lijn {
+.nk-projectoverzicht .nk-voorna__lijn {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -102,7 +102,7 @@
   background: #fff;
   pointer-events: none;
 }
-.nk-voorna__greep {
+.nk-projectoverzicht .nk-voorna__greep {
   position: absolute;
   top: 50%;
   left: var(--nk-voorna-pos, 50%);
@@ -117,7 +117,7 @@
   color: var(--nk-ink);
   pointer-events: none;
 }
-.nk-voorna__schuif {
+.nk-projectoverzicht .nk-voorna__schuif {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -127,11 +127,11 @@
   cursor: ew-resize;
   z-index: 2;
 }
-.nk-voorna:has(.nk-voorna__schuif:focus-visible) .nk-voorna__greep {
+.nk-projectoverzicht .nk-voorna:has(.nk-voorna__schuif:focus-visible) .nk-voorna__greep {
   outline: 2px solid var(--nk-rood);
   outline-offset: 3px;
 }
-.nk-voorna__label {
+.nk-projectoverzicht .nk-voorna__label {
   position: absolute;
   top: 24px;
   padding: 6px 10px;
@@ -145,8 +145,8 @@
   text-transform: uppercase;
   pointer-events: none;
 }
-.nk-voorna__label--voor { left: 24px; }
-.nk-voorna__label--na { right: 24px; }
+.nk-projectoverzicht .nk-voorna__label--voor { left: 24px; }
+.nk-projectoverzicht .nk-voorna__label--na { right: 24px; }
 
 /* Raster met projectkaarten */
 .nk-projectoverzicht__raster {
@@ -226,8 +226,8 @@ a.nk-projectkaart:hover .nk-kop-3 { text-decoration: underline; text-underline-o
   .nk-projectoverzicht__lijst { gap: var(--nk-space-8); }
   .nk-projectoverzicht__uittekst { padding: 40px 20px; }
   .nk-projectoverzicht__raster { grid-template-columns: 1fr; gap: var(--nk-space-6); }
-  .nk-voorna__greep { width: 44px; height: 44px; }
-  .nk-voorna__label { top: 12px; }
-  .nk-voorna__label--voor { left: 12px; }
-  .nk-voorna__label--na { right: 12px; }
+  .nk-projectoverzicht .nk-voorna__greep { width: 44px; height: 44px; }
+  .nk-projectoverzicht .nk-voorna__label { top: 12px; }
+  .nk-projectoverzicht .nk-voorna__label--voor { left: 12px; }
+  .nk-projectoverzicht .nk-voorna__label--na { right: 12px; }
 }

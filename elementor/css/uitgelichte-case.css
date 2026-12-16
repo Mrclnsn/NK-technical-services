@@ -28,7 +28,7 @@
 
 /* ---------- Voor/na-slider (component 40:643) ---------- */
 
-.nk-voorna {
+.nk-case .nk-voorna {
   --nk-positie: 50%;
   position: relative;
   aspect-ratio: 2 / 1;
@@ -40,13 +40,13 @@
   -webkit-user-select: none;
 }
 /* Verhouding komt uit de foto's zelf (inline). Staande foto's niet hoger dan het scherm. */
-.nk-voorna[style*="--nk-voorna-r"] {
+.nk-case .nk-voorna[style*="--nk-voorna-r"] {
   width: 100%;
   max-width: calc(min(80vh, 760px) * var(--nk-voorna-r));
   margin-inline: auto;
 }
-.nk-voorna__laag { position: absolute; inset: 0; }
-.nk-voorna__laag .nk-beeld {
+.nk-case .nk-voorna__laag { position: absolute; inset: 0; }
+.nk-case .nk-voorna__laag .nk-beeld {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -54,11 +54,11 @@
   pointer-events: none;
   -webkit-user-drag: none;
 }
-.nk-voorna__laag--na .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
-.nk-voorna__laag--voor .nk-beeld--leeg { background: var(--nk-staal); color: var(--nk-ink-gedempt); }
-.nk-voorna__laag--voor { clip-path: inset(0 calc(100% - var(--nk-positie)) 0 0); }
+.nk-case .nk-voorna__laag--na .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+.nk-case .nk-voorna__laag--voor .nk-beeld--leeg { background: var(--nk-staal); color: var(--nk-ink-gedempt); }
+.nk-case .nk-voorna__laag--voor { clip-path: inset(0 calc(100% - var(--nk-positie)) 0 0); }
 
-.nk-voorna__lijn {
+.nk-case .nk-voorna__lijn {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -68,7 +68,7 @@
   background: #fff;
   pointer-events: none;
 }
-.nk-voorna__greep {
+.nk-case .nk-voorna__greep {
   position: absolute;
   top: 50%;
   left: var(--nk-positie);
@@ -83,9 +83,9 @@
   color: var(--nk-ink);
   box-shadow: 0 2px 8px rgba(32, 39, 46, .2);
 }
-.nk-voorna__greep:focus-visible { outline: 3px solid var(--nk-rood); outline-offset: 2px; }
+.nk-case .nk-voorna__greep:focus-visible { outline: 3px solid var(--nk-rood); outline-offset: 2px; }
 
-.nk-voorna__label {
+.nk-case .nk-voorna__label {
   position: absolute;
   top: 24px;
   padding: 8px 12px;
@@ -99,8 +99,8 @@
   color: #fff;
   pointer-events: none;
 }
-.nk-voorna__label--voor { left: 24px; }
-.nk-voorna__label--na { right: 24px; }
+.nk-case .nk-voorna__label--voor { left: 24px; }
+.nk-case .nk-voorna__label--na { right: 24px; }
 
 /* ---------- Resultaat ---------- */
 
@@ -168,12 +168,12 @@
   .nk-case__kopregel .nk-pijllink { display: none; }
   .nk-case .nk-sectiekop .nk-kop-1 { font-size: 36px; }
   .nk-case .nk-sectiekop .nk-intro { font-size: 17px; line-height: 1.6; }
-  .nk-voorna { aspect-ratio: 15 / 8; }
-  .nk-voorna__greep { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
-  .nk-voorna__greep .nk-icoon { width: 20px; height: 20px; }
-  .nk-voorna__label { top: 8px; padding: 4px 8px; font-size: 12px; }
-  .nk-voorna__label--voor { left: 8px; }
-  .nk-voorna__label--na { right: 8px; }
+  .nk-case .nk-voorna { aspect-ratio: 15 / 8; }
+  .nk-case .nk-voorna__greep { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .nk-case .nk-voorna__greep .nk-icoon { width: 20px; height: 20px; }
+  .nk-case .nk-voorna__label { top: 8px; padding: 4px 8px; font-size: 12px; }
+  .nk-case .nk-voorna__label--voor { left: 8px; }
+  .nk-case .nk-voorna__label--na { right: 8px; }
   .nk-case__resultaat { gap: 20px var(--nk-space-4); }
   .nk-resultaat { flex: 1 1 calc(50% - var(--nk-space-4)); }
   .nk-resultaat__cijfer { font-size: 48px; }
