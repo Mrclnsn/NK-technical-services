@@ -79,7 +79,6 @@ function nk_project_velden(): array {
 		'voor'       => [ 'Foto voor', 'beeld' ],
 		'na'         => [ 'Foto na', 'beeld' ],
 		'fotos'      => [ 'Foto\'s van het werk', 'fotos' ],
-		'voor_na'    => [ 'Voor-en-na-project', 'vinkje' ],
 		'quote'      => [ 'Quote van de klant', 'tekstvak' ],
 		'quote_bron' => [ 'Van wie is de quote', 'tekst' ],
 		'kaart_zelf' => [ 'Plek zelf kiezen', 'vinkje' ],
@@ -108,6 +107,10 @@ function nk_project( $post ): array {
 	$id   = $post->ID;
 	$v    = fn( string $k ) => nk_project_veld( $id, $k );
 	$plek = nk_project_plek( $id );
+	$voor = (int) $v( 'voor' );
+	$na   = (int) $v( 'na' );
+	$voor = $voor && wp_attachment_is_image( $voor ) ? $voor : 0;
+	$na   = $na && wp_attachment_is_image( $na ) ? $na : 0;
 	return nk_project_normaliseer( [
 		'id'         => $id,
 		'titel'      => get_the_title( $id ),
@@ -120,10 +123,11 @@ function nk_project( $post ): array {
 		'duur'       => (string) $v( 'duur' ),
 		'intro'      => (string) $v( 'intro' ),
 		'foto'       => (int) get_post_thumbnail_id( $id ),
-		'voor'       => (int) $v( 'voor' ),
-		'na'         => (int) $v( 'na' ),
+		'voor'       => $voor,
+		'na'         => $na,
 		'fotos'      => array_values( array_filter( array_map( 'intval', (array) ( $v( 'fotos' ) ?: [] ) ), 'wp_attachment_is_image' ) ),
-		'voor_na'    => (bool) $v( 'voor_na' ),
+		// Voor en na volgt uit de foto's: met een voor- én een na-foto krijgt het project het label en valt het onder het filter.
+		'voor_na'    => $voor && $na,
 		'quote'      => (string) $v( 'quote' ),
 		'quote_bron' => (string) $v( 'quote_bron' ),
 		'x'          => $plek[0],
@@ -545,7 +549,7 @@ function nk_project_metabox( WP_Post $post ): void {
 	</p>
 
 	<h3 class="nk-p-kop">Voor en na</h3>
-	<p><label><input type="checkbox" name="nk_project[voor_na]" value="1" <?php checked( (bool) $v( 'voor_na' ) ); ?>> Voor-en-na-project (komt onder het filter "Voor en na" en krijgt het label)</label></p>
+	<p class="description">Kies beide foto's. Dan krijgt het project vanzelf het label "Voor en na" en komt het onder het filter "Voor en na".</p>
 	<div class="nk-p-rij">
 		<?php $beeld( 'voor', 'Foto voor' ); ?>
 		<?php $beeld( 'na', 'Foto na' ); ?>
