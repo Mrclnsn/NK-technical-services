@@ -231,3 +231,6 @@ a.nk-projectkaart:hover .nk-kop-3 { text-decoration: underline; text-underline-o
   .nk-projectoverzicht .nk-voorna__label--voor { left: 12px; }
   .nk-projectoverzicht .nk-voorna__label--na { right: 12px; }
 }
+
+/* Zie uitgelichte-case.css: volle breedte, zodat de hoogte met de schuif klopt. */
+.elementor-widget-nk_projectoverzicht { width: 100%; }

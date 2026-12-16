@@ -96,6 +96,8 @@ a.nk-pin::before { content: ""; position: absolute; inset: -9px; }
 .nk-pin--rechts .nk-pin__label { left: calc(100% + var(--nk-space-2)); }
 .nk-pin--links .nk-pin__label { right: calc(100% + var(--nk-space-2)); }
 .nk-pin--thuisbasis .nk-pin__label { background: var(--nk-antraciet); border-color: var(--nk-antraciet); color: #fff; }
+/* Thuisbasis-label onder de pin: de labels van projecten staan links of rechts, op dezelfde hoogte. */
+.nk-pin--thuisbasis.nk-pin--label .nk-pin__label { top: calc(100% + var(--nk-space-2)); right: auto; left: 50%; transform: translateX(-50%); }
 
 a.nk-pin:hover,
 a.nk-pin:focus-visible { z-index: 3; }
@@ -270,7 +272,7 @@ a.nk-projectkaart:hover .nk-projectkaart__titel { text-decoration: underline; te
 
   /* Tijdens het scrollen spreekt alleen het actieve project; pinlabels zouden het label raken. */
   .nk-werkgebied--mee.is-scrollmodus .nk-pin:not(.nk-pin--thuisbasis) .nk-pin__label { opacity: 0; }
-  .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart { opacity: .4; }
+  .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart { opacity: .7; }
   .nk-werkgebied--mee.is-scrollmodus .is-actief .nk-projectkaart,
   .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart:hover,
   .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart:focus-visible { opacity: 1; }

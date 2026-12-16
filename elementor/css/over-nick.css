@@ -5,11 +5,11 @@
 .nk-overnick {
   display: grid;
   grid-template-columns: 520px minmax(0, 1fr);
-  align-items: center;
+  align-items: stretch; /* foto en tekst beginnen en eindigen op dezelfde hoogte */
   gap: 96px;
 }
 
-.nk-overnick__foto { height: 620px; }
+.nk-overnick__foto { min-height: 620px; }
 .nk-overnick__foto .nk-beeld { width: 100%; height: 100%; object-fit: cover; }
 .nk-overnick__foto .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
 
@@ -56,16 +56,18 @@
 }
 .nk-overnick__alle { margin-top: var(--nk-space-4); }
 .nk-overnick__certs ul { display: flex; flex-direction: column; gap: var(--nk-space-4); margin: 0; padding: 0; list-style: none; }
+/* Nummer en geldigheid onder de naam, niet in een eigen kolom (die bleef vaak leeg). */
 .nk-overnick__cert {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
-  gap: var(--nk-space-3);
+  gap: 0 var(--nk-space-3);
   color: var(--nk-ink);
   text-decoration: none;
 }
 .nk-overnick__certnaam { font-weight: 600; font-size: 17px; line-height: 1.6; }
-.nk-overnick__certmeta { font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); white-space: nowrap; }
+.nk-overnick__cert .nk-icoon { grid-row: span 2; align-self: center; }
+.nk-overnick__certmeta { grid-column: 2; font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
 a.nk-overnick__cert:hover .nk-overnick__certnaam { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -77,12 +79,12 @@ a.nk-overnick__cert:hover .nk-overnick__certnaam { text-decoration: underline; t
 
 @media (max-width: 1180px) {
   .nk-overnick { grid-template-columns: 420px minmax(0, 1fr); gap: 64px; }
-  .nk-overnick__foto { height: 560px; }
+  .nk-overnick__foto { min-height: 560px; }
 }
 
 @media (max-width: 1024px) {
   .nk-overnick { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--nk-space-12); }
-  .nk-overnick__foto { height: 480px; }
+  .nk-overnick__foto { min-height: 480px; }
 }
 
 @media (max-width: 768px) {
@@ -95,7 +97,6 @@ a.nk-overnick__cert:hover .nk-overnick__certnaam { text-decoration: underline; t
   .nk-overnick__knoppen .nk-btn { width: 100%; justify-content: flex-start; }
   .nk-overnick .nk-overnick__download { display: none; }
   .nk-overnick__certs ul { gap: var(--nk-space-3); }
-  .nk-overnick__cert { grid-template-columns: 20px minmax(0, 1fr); align-items: start; row-gap: 0; }
-  .nk-overnick__cert .nk-icoon { width: 20px; height: 20px; grid-row: span 2; align-self: center; }
-  .nk-overnick__certmeta { grid-column: 2; white-space: normal; }
+  .nk-overnick__cert { grid-template-columns: 20px minmax(0, 1fr); }
+  .nk-overnick__cert .nk-icoon { width: 20px; height: 20px; }
 }
