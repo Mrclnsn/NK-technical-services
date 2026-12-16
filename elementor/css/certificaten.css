@@ -1,0 +1,134 @@
+/* Certificaten: notitie, groepen met certificaatkaarten en lightbox. */
+
+.nk-certificaten {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-16);
+}
+
+.nk-certificaten__notitie {
+  padding: var(--nk-space-4) 20px;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--nk-ink-gedempt);
+}
+
+.nk-certificaten__groep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-6);
+}
+
+.nk-certificaten__raster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nk-space-6);
+  align-items: start;
+}
+
+/* Certificaatkaart */
+.nk-certkaart {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 28px;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 4px;
+}
+
+.nk-certkaart__icoon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nk-surface-alt);
+  color: var(--nk-ink);
+}
+.nk-certkaart__icoon .nk-icoon { width: 28px; height: 28px; }
+
+.nk-certkaart__tekst {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.nk-certkaart__details { color: var(--nk-ink-gedempt); }
+
+.nk-certkaart__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-ink);
+  text-decoration: none;
+}
+.nk-certkaart__link .nk-icoon { width: 20px; height: 20px; transition: transform .2s; }
+.nk-certkaart__link:hover .nk-icoon { transform: translateX(4px); }
+.nk-certkaart__link:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Lightbox */
+.nk-certbox {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--nk-surface);
+  color: var(--nk-ink);
+}
+.nk-certbox::backdrop { background: rgba(32, 39, 46, 0.85); }
+.nk-certbox__kop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nk-space-4);
+  padding: var(--nk-space-4) var(--nk-space-6);
+  border-bottom: 1px solid var(--nk-border);
+}
+.nk-certbox__sluit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nk-certbox__beeld {
+  width: 100%;
+  max-height: calc(100vh - 140px);
+  object-fit: contain;
+  background: var(--nk-surface-alt);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-certbox[open] { animation: nk-cert-in .2s ease-out; }
+  @keyframes nk-cert-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
+@media (max-width: 1024px) {
+  .nk-certificaten { gap: var(--nk-space-12); }
+}
+
+@media (max-width: 768px) {
+  .nk-certificaten { gap: var(--nk-space-8); }
+  .nk-certificaten__raster { grid-template-columns: 1fr; }
+  .nk-certkaart { padding: 28px 20px; }
+}

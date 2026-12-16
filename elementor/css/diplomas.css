@@ -1,0 +1,48 @@
+/* Diploma's: foto links, lijst rechts. */
+
+.nk-diplomas {
+  display: grid;
+  grid-template-columns: 560px minmax(0, 1fr);
+  gap: 96px;
+  align-items: center;
+}
+
+.nk-diplomas__foto { height: 420px; overflow: hidden; }
+.nk-diplomas__foto .nk-beeld { height: 100%; }
+.nk-diplomas__foto .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+
+.nk-diplomas__tekst {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nk-diplomas__lijst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nk-diplomas__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nk-space-2) var(--nk-space-4);
+  padding-block: var(--nk-space-4);
+  border-top: 1px solid var(--nk-border);
+}
+.nk-diplomas__details { color: var(--nk-ink-gedempt); }
+
+@media (max-width: 1024px) {
+  .nk-diplomas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--nk-space-12); }
+  .nk-diplomas__foto { height: 360px; }
+}
+
+@media (max-width: 768px) {
+  .nk-diplomas { grid-template-columns: 1fr; gap: var(--nk-space-6); }
+  .nk-diplomas__foto { height: auto; aspect-ratio: 350 / 263; }
+}

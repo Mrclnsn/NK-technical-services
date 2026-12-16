@@ -1,0 +1,232 @@
+/* Projectoverzicht: filters, uitgelicht project met voor/na-slider, raster en meer laden. */
+
+.nk-projectoverzicht {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+}
+
+.nk-projectoverzicht [hidden] { display: none !important; }
+
+/* Filterknoppen (component Filter) */
+.nk-projectoverzicht__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nk-space-2);
+}
+.nk-po-filter {
+  padding: 12px 20px;
+  min-height: 42px;
+  border: 1px solid var(--nk-border-sterk);
+  border-radius: var(--nk-radius);
+  background: transparent;
+  color: var(--nk-ink);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.nk-po-filter:hover { border-color: var(--nk-antraciet); }
+.nk-po-filter[aria-pressed="true"] {
+  background: var(--nk-antraciet);
+  border-color: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+}
+
+.nk-projectoverzicht__lijst {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+}
+
+/* Uitgelicht project */
+.nk-projectoverzicht__uitgelicht {
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  background: var(--nk-surface);
+}
+
+.nk-projectoverzicht__uittekst {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--nk-space-4);
+  padding: 40px;
+}
+.nk-projectoverzicht__uitintro { color: var(--nk-ink-gedempt); }
+
+.nk-projectoverzicht__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-ink);
+  text-decoration: none;
+}
+.nk-projectoverzicht__link .nk-icoon { width: 20px; height: 20px; transition: transform .2s; }
+.nk-projectoverzicht__link:hover .nk-icoon { transform: translateX(4px); }
+
+/* Voor/na-slider */
+.nk-voorna {
+  position: relative;
+  aspect-ratio: 744 / 397;
+  overflow: hidden;
+  background: var(--nk-staal-licht);
+  user-select: none;
+}
+.nk-voorna__na,
+.nk-voorna__voor {
+  position: absolute;
+  inset: 0;
+}
+.nk-voorna__voor { clip-path: inset(0 calc(100% - var(--nk-voorna-pos, 50%)) 0 0); }
+.nk-voorna .nk-beeld { height: 100%; min-height: 0; }
+.nk-voorna__na .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+.nk-voorna__voor .nk-beeld--leeg { background: var(--nk-staal); color: var(--nk-staal-licht); }
+
+.nk-voorna__lijn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--nk-voorna-pos, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  pointer-events: none;
+}
+.nk-voorna__greep {
+  position: absolute;
+  top: 50%;
+  left: var(--nk-voorna-pos, 50%);
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: var(--nk-radius);
+  color: var(--nk-ink);
+  pointer-events: none;
+}
+.nk-voorna__schuif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.nk-voorna:has(.nk-voorna__schuif:focus-visible) .nk-voorna__greep {
+  outline: 2px solid var(--nk-rood);
+  outline-offset: 3px;
+}
+.nk-voorna__label {
+  position: absolute;
+  top: 24px;
+  padding: 6px 10px;
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.nk-voorna__label--voor { left: 24px; }
+.nk-voorna__label--na { right: 24px; }
+
+/* Raster met projectkaarten */
+.nk-projectoverzicht__raster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nk-space-12) var(--nk-space-6);
+}
+
+.nk-projectkaart {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--nk-ink);
+  text-decoration: none;
+}
+.nk-projectkaart__beeld {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.nk-projectkaart__beeld .nk-beeld { height: 100%; transition: transform .4s; }
+.nk-projectkaart__beeld .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+a.nk-projectkaart:hover .nk-projectkaart__beeld img.nk-beeld { transform: scale(1.04); }
+a.nk-projectkaart:hover .nk-kop-3 { text-decoration: underline; text-underline-offset: 4px; }
+
+.nk-projectkaart__badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 10px;
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.nk-projectkaart__inhoud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-2);
+}
+.nk-projectkaart__tags {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nk-ink-gedempt);
+}
+.nk-projectkaart__meta { color: var(--nk-ink-gedempt); }
+
+.nk-projectoverzicht__meer { display: flex; justify-content: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-projectoverzicht .is-zichtbaar { animation: nk-po-in .25s ease-out both; }
+  @keyframes nk-po-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
+@media (max-width: 1024px) {
+  .nk-projectoverzicht__uitgelicht { grid-template-columns: 1fr; }
+  .nk-projectoverzicht__raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .nk-projectoverzicht { gap: var(--nk-space-8); }
+  .nk-projectoverzicht__lijst { gap: var(--nk-space-8); }
+  .nk-projectoverzicht__uittekst { padding: 40px 20px; }
+  .nk-projectoverzicht__raster { grid-template-columns: 1fr; gap: var(--nk-space-6); }
+  .nk-voorna__greep { width: 44px; height: 44px; }
+  .nk-voorna__label { top: 12px; }
+  .nk-voorna__label--voor { left: 12px; }
+  .nk-voorna__label--na { right: 12px; }
+}
