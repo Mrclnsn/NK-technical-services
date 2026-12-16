@@ -105,6 +105,13 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 			'options'     => [ 'cms' => 'Uit het CMS', 'handmatig' => 'Handmatig in dit blok' ],
 			'description' => 'Uit het CMS: de certificaten met "Ook bij Over Nick" (menu Certificaten). Ze linken naar de pagina Certificeringen.',
 		] );
+		$this->add_control( 'cert_alle', [
+			'label'       => 'Link naar alle certificaten',
+			'type'        => $cm::TEXT,
+			'default'     => 'Alle {aantal} certificaten',
+			'description' => 'Staat onder de lijst als er meer certificaten zijn dan hier getoond. {aantal} wordt het totaal. Leeg = niet tonen.',
+			'condition'   => [ 'certbron' => 'cms' ],
+		] );
 		$this->add_control( 'cert_kop', [
 			'label'   => 'Kop',
 			'type'    => $cm::TEXT,
@@ -146,6 +153,12 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 		if ( ( $s['certbron'] ?? 'cms' ) !== 'handmatig' ) {
 			$certpagina        = [ 'url' => nk_pagina_url( 'certificeringen' ) ];
 			$s['certificaten'] = array_map( fn( $c ) => [ 'naam' => $c['naam'], 'meta' => $c['meta'], 'link' => $certpagina ], nk_certificaten( true ) );
+			// Meer certificaten dan op de homepage: verwijzing naar de pagina met alles.
+			$totaal = count( nk_certificaten() );
+			$alle   = trim( (string) ( $s['cert_alle'] ?? '' ) );
+			if ( $alle !== '' && $totaal > count( $s['certificaten'] ) && $certpagina['url'] ) {
+				$alle_link = '<a class="nk-pijllink nk-overnick__alle" href="' . esc_url( $certpagina['url'] ) . '"><span>' . esc_html( str_replace( '{aantal}', (string) $totaal, $alle ) ) . '</span>' . nk_icoon( 'pijl', 20 ) . '</a>';
+			}
 		}
 		?>
 		<div class="nk-overnick">
@@ -179,7 +192,7 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 				}
 				?>
 
-				<?php if ( ! empty( $s['certificaten'] ) ) : ?>
+				<?php if ( ! empty( $s['certificaten'] ) || ! empty( $alle_link ) ) : ?>
 					<div class="nk-overnick__certs">
 						<?php if ( $s['cert_kop'] !== '' ) : ?>
 							<h3 class="nk-overnick__certkop"><?php echo esc_html( $s['cert_kop'] ); ?></h3>
@@ -198,6 +211,7 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 								</li>
 							<?php endforeach; ?>
 						</ul>
+						<?php echo $alle_link ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput -- hierboven ge-escaped. ?>
 					</div>
 				<?php endif; ?>
 			</div>
