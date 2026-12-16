@@ -182,29 +182,7 @@
   if (wa) {
     var waKnop = wa.querySelector('[data-nk-whatsapp-knop]');
     var waKaart = wa.querySelector('.nk-whatsapp__kaart');
-    var voorbijDrempel = false;
-    var footerInBeeld = false;
-
-    var waZichtbaarheid = function () {
-      wa.classList.toggle('is-zichtbaar', voorbijDrempel && !footerInBeeld);
-    };
-    var waScroll = function () {
-      var nieuw = window.scrollY > 400;
-      if (nieuw !== voorbijDrempel) {
-        voorbijDrempel = nieuw;
-        waZichtbaarheid();
-      }
-    };
-    window.addEventListener('scroll', waScroll, { passive: true });
-    waScroll();
-
-    var footer = doc.querySelector('.nk-footer');
-    if (footer && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (items) {
-        footerInBeeld = items[0].isIntersecting;
-        waZichtbaarheid();
-      }).observe(footer);
-    }
+    // De knop staat altijd in beeld (wens van de klant), ook boven de footer.
 
     var waOpen = function (open) {
       wa.classList.toggle('is-open', open);
