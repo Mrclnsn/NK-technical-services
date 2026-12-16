@@ -1,6 +1,6 @@
 /**
  * NK Hero: achtergrondvideo (alleen op grotere schermen en zonder "minder beweging"),
- * pauzeknop, de video rechts (start vanzelf zonder geluid) en de scrollhint.
+ * pauzeknop, de video rechts (speelt vanzelf zonder geluid, zonder knoppen) en de scrollhint.
  */
 (function () {
   'use strict';
@@ -50,109 +50,40 @@
     }
   }
 
-  // Video rechts in de hero: herhalend, zonder bediening van YouTube/Vimeo en vanzelf
-  // zonder geluid (niet bij "minder beweging"). Eigen knoppen voor geluid en pauze;
-  // bij YouTube en Vimeo via hun postMessage-API.
+  // Video rechts in de hero: herhalend, zonder bediening en zonder geluid. Start vanzelf,
+  // behalve bij "minder beweging": dan blijft het eerste beeld staan.
   function startFilm(root) {
     var film = root.querySelector('[data-nk-film]');
     if (!film) return;
     var iframe = film.querySelector('iframe[data-src]');
     var video = film.querySelector('video');
-    var geluid = film.querySelector('[data-nk-geluid]');
-    var geluidTekst = film.querySelector('[data-nk-geluid-tekst]');
-    var pauze = film.querySelector('[data-nk-film-pauze]');
-    var laag = film.querySelector('[data-nk-film-laag]');
     var vanzelf = !minderBeweging.matches;
-    var youtube = false;
-    var doel = '';
 
     if (iframe) {
       var url = new URL(iframe.getAttribute('data-src'), location.href);
-      youtube = /youtube/.test(url.hostname);
+      var youtube = /youtube/.test(url.hostname);
       url.searchParams.set('autoplay', vanzelf ? '1' : '0');
       url.searchParams.set('controls', '0');
       url.searchParams.set('loop', '1');
       if (youtube) {
-        var id = url.pathname.split('/').pop();
         url.searchParams.set('mute', '1');
-        url.searchParams.set('playlist', id); // nodig voor loop bij YouTube
+        url.searchParams.set('playlist', url.pathname.split('/').pop()); // nodig voor loop bij YouTube
         url.searchParams.set('playsinline', '1');
         url.searchParams.set('disablekb', '1');
         url.searchParams.set('iv_load_policy', '3');
-        url.searchParams.set('enablejsapi', '1');
-        url.searchParams.set('origin', location.origin);
       } else {
         url.searchParams.set('muted', '1');
         url.searchParams.set('autopause', '0');
-        url.searchParams.set('title', '0');
-        url.searchParams.set('byline', '0');
-        url.searchParams.set('portrait', '0');
+        if (vanzelf) url.searchParams.set('background', '1'); // Vimeo: zonder bediening en geluid (speelt dan altijd vanzelf)
       }
-      doel = url.origin;
       iframe.src = url.toString();
     }
 
-    function stuur(youtubeFunctie, args, vimeoMethode, waarde) {
-      if (!iframe || !iframe.contentWindow) return;
-      var bericht = youtube
-        ? { event: 'command', func: youtubeFunctie, args: args || [] }
-        : { method: vimeoMethode, value: waarde };
-      iframe.contentWindow.postMessage(JSON.stringify(bericht), doel);
+    if (video && vanzelf) {
+      video.muted = true;
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
     }
-
-    var metGeluid = false;
-    var gepauzeerd = !vanzelf;
-
-    function toonGeluid() {
-      if (!geluid) return;
-      geluid.setAttribute('aria-pressed', metGeluid ? 'true' : 'false');
-      if (geluidTekst) geluidTekst.textContent = metGeluid ? 'Geluid uit' : 'Geluid aan';
-    }
-    function toonPauze() {
-      if (!pauze) return;
-      pauze.setAttribute('aria-pressed', gepauzeerd ? 'true' : 'false');
-      pauze.querySelector('.nk-sr-only').textContent = gepauzeerd ? 'Video afspelen' : 'Video pauzeren';
-    }
-
-    function speel() {
-      gepauzeerd = false;
-      if (video) {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-      stuur('playVideo', [], 'play');
-      toonPauze();
-    }
-    function pauzeer() {
-      gepauzeerd = true;
-      if (video) video.pause();
-      stuur('pauseVideo', [], 'pause');
-      toonPauze();
-    }
-    function zetGeluid(aan) {
-      metGeluid = aan;
-      if (video) {
-        video.muted = !aan;
-        if (aan) video.volume = 1;
-      }
-      if (aan) {
-        stuur('unMute', [], 'setMuted', false);
-        stuur('setVolume', [100], 'setVolume', 1);
-      } else {
-        stuur('mute', [], 'setMuted', true);
-      }
-      toonGeluid();
-      // Geluid aan betekent ook: kijken. Staat hij stil, dan start hij.
-      if (aan && gepauzeerd) speel();
-    }
-
-    if (video && vanzelf) speel();
-    toonGeluid();
-    toonPauze();
-
-    if (geluid) geluid.addEventListener('click', function () { zetGeluid(!metGeluid); });
-    if (laag) laag.addEventListener('click', function () { zetGeluid(!metGeluid); });
-    if (pauze) pauze.addEventListener('click', function () { if (gepauzeerd) { speel(); } else { pauzeer(); } });
   }
 
   // Scrollhint: klik scrolt naar de sectie na de hero; na een eerste scroll vervaagt hij.

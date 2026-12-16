@@ -192,7 +192,7 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'url' ],
 		] );
 		$this->add_control( 'film', [
-			'label'       => 'Video (met geluid)',
+			'label'       => 'Video',
 			'type'        => $cm::MEDIA,
 			'media_types' => [ 'video' ],
 			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
@@ -391,19 +391,6 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 								</div>
 							<?php endif; ?>
 						</div>
-						<?php if ( $film_emb || $film_url ) : ?>
-							<?php // Klik op het beeld zet het geluid aan of uit; de knoppen doen hetzelfde voor toetsenbord en schermlezer. ?>
-							<div class="nk-hero__filmlaag" data-nk-film-laag aria-hidden="true"></div>
-							<div class="nk-hero__filmbediening">
-								<button type="button" class="nk-hero__geluid" data-nk-geluid aria-pressed="false">
-									<?php echo nk_icoon( 'geluid', 20 ); // phpcs:ignore ?><span data-nk-geluid-tekst>Geluid aan</span>
-								</button>
-								<button type="button" class="nk-hero__filmpauze" data-nk-film-pauze aria-pressed="false">
-									<span class="nk-sr-only">Video pauzeren</span>
-									<span class="nk-hero__pauze-icoon" aria-hidden="true"></span>
-								</button>
-							</div>
-						<?php endif; ?>
 						<?php if ( $s['film_titel'] !== '' || $s['film_meta'] !== '' ) : ?>
 							<figcaption class="nk-hero__filmtekst">
 								<?php if ( $s['film_titel'] !== '' ) : ?>
