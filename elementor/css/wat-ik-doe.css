@@ -1,0 +1,65 @@
+/* NK Wat ik doe: kop links (440px), takenlijst rechts in twee kolommen. */
+
+.nk-wat-ik-doe {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 96px;
+  align-items: start;
+}
+
+.nk-wat-ik-doe__kop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-4);
+}
+.nk-wat-ik-doe__kop .nk-kop-1 { color: var(--nk-ink); }
+.nk-wat-ik-doe__intro { color: var(--nk-ink-gedempt); }
+
+.nk-wat-ik-doe__taken {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--nk-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nk-wat-ik-doe__taken--1 { grid-template-columns: minmax(0, 1fr); }
+
+.nk-wat-ik-doe__taak {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-3);
+  padding-block: 20px;
+  border-top: 1px solid var(--nk-border);
+  color: var(--nk-ink);
+}
+.nk-wat-ik-doe__vink { color: var(--nk-rood); width: 20px; height: 20px; }
+
+@media (max-width: 1024px) {
+  .nk-wat-ik-doe { grid-template-columns: minmax(0, 1fr); gap: var(--nk-space-8); }
+  .nk-wat-ik-doe__kop { max-width: 640px; }
+}
+
+@media (max-width: 768px) {
+  .nk-wat-ik-doe { gap: var(--nk-space-6); }
+  .nk-wat-ik-doe__taken { grid-template-columns: minmax(0, 1fr); row-gap: var(--nk-space-6); }
+}
+
+/* Regels verschijnen één voor één (60 ms), vinkje tekent zich (300 ms).
+   De beginstand geldt alleen als het script draait (klasse is-klaar). */
+@media (prefers-reduced-motion: no-preference) {
+  .nk-wat-ik-doe.is-klaar .nk-wat-ik-doe__taak {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .4s ease-out, transform .4s ease-out;
+    transition-delay: calc(var(--nk-i, 0) * 60ms);
+  }
+  .nk-wat-ik-doe.is-klaar .nk-wat-ik-doe__vink path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset .3s ease-out;
+    transition-delay: calc(var(--nk-i, 0) * 60ms + 150ms);
+  }
+  .nk-wat-ik-doe.is-klaar.is-in-beeld .nk-wat-ik-doe__taak { opacity: 1; transform: none; }
+  .nk-wat-ik-doe.is-klaar.is-in-beeld .nk-wat-ik-doe__vink path { stroke-dashoffset: 0; }
+}

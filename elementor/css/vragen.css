@@ -1,0 +1,88 @@
+/* NK Vragen: kop links (360px), accordeon rechts (component Vraag). */
+
+.nk-vragen {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 96px;
+  align-items: start;
+}
+
+.nk-vragen__kop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-4);
+}
+.nk-vragen__kop .nk-kop-1 { color: var(--nk-ink); }
+.nk-vragen__intro { color: var(--nk-ink-gedempt); }
+.nk-vragen__intro a { color: inherit; text-underline-offset: 3px; }
+.nk-vragen__intro a:hover { color: var(--nk-rood-tekst); }
+
+.nk-vragen__item { border-bottom: 1px solid var(--nk-border); }
+
+.nk-vragen__vraag { margin: 0; font: inherit; }
+
+.nk-vragen__knop {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-6);
+  width: 100%;
+  padding: var(--nk-space-6) 0;
+  border: 0;
+  background: none;
+  color: var(--nk-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.nk-vragen__knop .nk-kop-3 { flex: 1 1 auto; min-width: 0; transition: color .2s; }
+.nk-vragen__knop:hover .nk-kop-3 { color: var(--nk-rood-tekst); }
+
+.nk-vragen__icoon {
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+.nk-vragen__icoon .nk-icoon {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+}
+.nk-vragen__min { opacity: 0; }
+.is-open .nk-vragen__plus { opacity: 0; transform: rotate(90deg); }
+.is-open .nk-vragen__min { opacity: 1; }
+
+/* Paneel: hoogte via grid-rijen, zodat het soepel open en dicht kan. */
+.nk-vragen__paneel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.is-open > .nk-vragen__paneel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.nk-vragen__binnen { min-height: 0; overflow: hidden; }
+.nk-vragen__antwoord {
+  padding-bottom: var(--nk-space-6);
+  margin-top: calc(-1 * var(--nk-space-3));
+  color: var(--nk-ink-gedempt);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-vragen__paneel {
+    transition: grid-template-rows .3s ease-out, visibility 0s linear .3s;
+  }
+  .is-open > .nk-vragen__paneel {
+    transition: grid-template-rows .3s ease-out, visibility 0s linear 0s;
+  }
+  .nk-vragen__icoon .nk-icoon { transition: transform .3s ease-out, opacity .3s ease-out; }
+}
+
+@media (max-width: 1024px) {
+  .nk-vragen { grid-template-columns: minmax(0, 1fr); gap: var(--nk-space-8); }
+  .nk-vragen__kop { max-width: 640px; }
+}
+@media (max-width: 768px) {
+  .nk-vragen { gap: var(--nk-space-6); }
+}

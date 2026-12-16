@@ -1,0 +1,120 @@
+/* NK Andere diensten: kopregel met link, raster van dienstkaarten (Dienstkaart · Foto). */
+
+.nk-andere-diensten {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+}
+
+.nk-andere-diensten__kopregel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--nk-space-6);
+}
+.nk-andere-diensten__kop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-4);
+  max-width: 700px;
+}
+.nk-andere-diensten__kop .nk-kop-1 { color: var(--nk-ink); }
+
+/* Tekstlink uit het ontwerp: Barlow semibold, ink, pijl. */
+.nk-andere-diensten__link,
+.nk-andere-diensten__kaartlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-family: var(--nk-font-tekst);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--nk-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nk-andere-diensten__link .nk-icoon,
+.nk-andere-diensten__kaartlink .nk-icoon { width: 20px; height: 20px; }
+.nk-andere-diensten__link:hover { color: var(--nk-rood-tekst); }
+
+.nk-andere-diensten__raster {
+  display: grid;
+  grid-template-columns: repeat(var(--nk-kolommen, 3), minmax(0, 1fr));
+  gap: var(--nk-space-6);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-andere-diensten__kaart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 4px;
+  transition: border-color .2s;
+}
+.nk-andere-diensten__kaart:hover,
+.nk-andere-diensten__kaart:focus-within { border-color: var(--nk-antraciet); }
+
+.nk-andere-diensten__beeld {
+  height: 240px;
+  overflow: hidden;
+}
+.nk-andere-diensten__beeld .nk-beeld { width: 100%; height: 100%; object-fit: cover; }
+.nk-andere-diensten__beeld .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+
+.nk-andere-diensten__inhoud {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nk-space-3);
+  padding: 28px;
+}
+
+.nk-andere-diensten__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+}
+.nk-andere-diensten__tag .nk-icoon { width: 16px; height: 16px; }
+
+.nk-andere-diensten__titel { color: var(--nk-ink); }
+.nk-andere-diensten__tekst { color: var(--nk-ink-gedempt); }
+
+.nk-andere-diensten__kaartlink { margin-top: var(--nk-space-1); }
+/* De hele kaart is klikbaar via de link. */
+.nk-andere-diensten__kaartlink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.nk-andere-diensten__kaartlink:focus-visible { outline: none; }
+.nk-andere-diensten__kaart:has(.nk-andere-diensten__kaartlink:focus-visible) {
+  outline: 2px solid var(--nk-rood);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-andere-diensten__beeld .nk-beeld { transition: transform .4s ease-out; }
+  .nk-andere-diensten__kaart:hover .nk-andere-diensten__beeld .nk-beeld { transform: scale(1.06); }
+  .nk-andere-diensten__link .nk-icoon,
+  .nk-andere-diensten__kaartlink .nk-icoon { transition: transform .2s; }
+  .nk-andere-diensten__link:hover .nk-icoon,
+  .nk-andere-diensten__kaart:hover .nk-andere-diensten__kaartlink .nk-icoon { transform: translateX(4px); }
+}
+
+@media (max-width: 1024px) {
+  .nk-andere-diensten__raster { grid-template-columns: repeat(min(var(--nk-kolommen, 3), 3), minmax(0, 1fr)); }
+  .nk-andere-diensten__inhoud { padding: 20px; }
+}
+
+@media (max-width: 768px) {
+  .nk-andere-diensten { gap: var(--nk-space-8); }
+  .nk-andere-diensten__kopregel { flex-direction: column; align-items: flex-start; }
+  .nk-andere-diensten__raster { grid-template-columns: minmax(0, 1fr); }
+}
