@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Projectpagina (single-nk_project.php). De rest komt uit de CSS van
+   NK Paginakop, NK Uitgelichte case, NK Projectoverzicht en NK CTA.
+   ========================================================================== */
+
+/* Gegevens onder de intro: klant, werk, plaats, jaar, duur. */
+.nk-project__gegevens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--nk-space-4) var(--nk-space-8);
+  width: 100%;
+  margin: 0;
+  padding-top: var(--nk-space-6);
+  border-top: 1px solid var(--nk-staal-licht);
+}
+.nk-project__gegevens dt {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--nk-ink-gedempt);
+}
+.nk-project__gegevens dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Het verhaal: leesbare regellengte. */
+.nk-project__verhaal {
+  max-width: 720px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.nk-project__verhaal > * { margin: 0 0 1em; }
+.nk-project__verhaal > :first-child { margin-top: 0; }
+.nk-project__verhaal > :last-child { margin-bottom: 0; }
+.nk-project__verhaal h2,
+.nk-project__verhaal h3 { margin: 1.6em 0 .5em; }
+.nk-project__verhaal img { max-width: 100%; height: auto; }
+
+/* Meer projecten */
+.nk-project__meer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+}
+.nk-project__meerkop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--nk-space-6);
+}
+.nk-project__meer .nk-pijllink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--nk-ink);
+  text-decoration: none;
+}
+.nk-project__meer .nk-pijllink .nk-icoon { width: 20px; height: 20px; }
+.nk-project__meer .nk-pijllink:hover { text-decoration: underline; text-underline-offset: 4px; }

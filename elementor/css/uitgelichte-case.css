@@ -174,3 +174,13 @@
   .nk-case__quote { padding-left: var(--nk-space-4); gap: var(--nk-space-2); }
   .nk-case__meta { display: none; }
 }
+
+/* Projectgegevens en de link naar de projectpagina (bron: CMS). */
+.nk-case__voet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nk-space-4) var(--nk-space-8);
+}
+.nk-case__voet .nk-case__meta { margin: 0; }

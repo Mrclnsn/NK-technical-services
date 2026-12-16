@@ -4,6 +4,8 @@
  * Desktop (optie "Kaart blijft staan"): de kaart blijft links in beeld terwijl rechts de projecten
  * voorbij scrollen; het project in beeld wordt op de kaart gemarkeerd.
  * Figma: 99:228, mobiel 101:626, component Projectkaart (38:199).
+ * Bron "Uit het CMS" (standaard): pins van alle projecten met een plek op de kaart,
+ * projectkaarten van de projecten met "Op de homepage" (inc/extra-projecten.php).
  * Hoort in een container met de klasse "nk-sectie".
  */
 
@@ -45,12 +47,13 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		$this->add_control( 'legenda_onshore', [
 			'label'   => 'Legenda onshore',
 			'type'    => $cm::TEXT,
-			'default' => 'Onshore · 24 projecten',
+			'default'     => 'Onshore · {aantal} projecten',
+			'description' => '{aantal} wordt het aantal projecten in dat werkgebied (uit het CMS) of het aantal pins (handmatig).',
 		] );
 		$this->add_control( 'legenda_offshore', [
 			'label'   => 'Legenda offshore',
 			'type'    => $cm::TEXT,
-			'default' => 'Offshore · 9 projecten',
+			'default' => 'Offshore · {aantal} projecten',
 		] );
 		$this->add_control( 'link_tekst', [
 			'label'   => 'Linktekst',
@@ -68,6 +71,19 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		$this->start_controls_section( 'sectie_kaart', [
 			'label' => 'Kaart',
 			'tab'   => $cm::TAB_CONTENT,
+		] );
+		$this->add_control( 'projectbron', [
+			'label'       => 'Pins en projectkaarten',
+			'type'        => $cm::SELECT,
+			'default'     => 'cms',
+			'options'     => [ 'cms' => 'Uit het CMS (menu Projecten)', 'handmatig' => 'Handmatig in dit blok' ],
+			'description' => 'Uit het CMS: elk project met een plek op de kaart wordt een pin; de kaarten rechts zijn de projecten met "Op de homepage".',
+		] );
+		$this->add_control( 'thuisbasis', [
+			'label'     => 'Thuisbasis (pin)',
+			'type'      => $cm::TEXT,
+			'default'   => 'Westerbork · thuisbasis',
+			'condition' => [ 'projectbron' => 'cms' ],
 		] );
 		$this->add_control( 'zee_label', [
 			'label'   => 'Label zee',
@@ -139,6 +155,7 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		};
 		$this->add_control( 'pins', [
 			'label'       => 'Pins',
+			'condition'   => [ 'projectbron' => 'handmatig' ],
 			'type'        => $cm::REPEATER,
 			'fields'      => $pin->get_controls(),
 			'title_field' => '{{{ naam }}}',
@@ -211,6 +228,7 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		] );
 		$this->add_control( 'projecten', [
 			'label'       => 'Projectkaarten',
+			'condition'   => [ 'projectbron' => 'handmatig' ],
 			'type'        => $cm::REPEATER,
 			'fields'      => $kaart->get_controls(),
 			'title_field' => '{{{ titel }}}',
@@ -246,23 +264,83 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		return '<span>' . esc_html( $s['link_tekst'] ) . '</span>' . nk_icoon( 'pijl', 20 );
 	}
 
+	// Westerbork op de kaart (Figma 510 x 246,5 op 680 x 520).
+	private const THUISBASIS = [ 75.0, 47.4 ];
+
+	// Pins en projectkaarten, uit het CMS of uit de handmatige invoer.
+	private function gegevens( array $s ): array {
+		if ( ( $s['projectbron'] ?? 'cms' ) !== 'handmatig' ) {
+			$pins = [];
+			if ( ( $s['thuisbasis'] ?? '' ) !== '' ) {
+				$pins[] = [ 'naam' => (string) $s['thuisbasis'], 'type' => 'thuisbasis', 'x' => self::THUISBASIS[0], 'y' => self::THUISBASIS[1], 'label' => true, 'kant' => 'links', 'link' => '' ];
+			}
+			$alle   = nk_projecten();
+			$aantal = array_count_values( array_column( $alle, 'werkgebied' ) );
+			foreach ( $alle as $p ) {
+				if ( ! $p['op_kaart'] ) continue;
+				$pins[] = [
+					'naam'  => $p['kaart_naam'] ?: $p['titel'],
+					'type'  => $p['werkgebied'],
+					'x'     => $p['x'],
+					'y'     => $p['y'],
+					'label' => $p['kaart_naam'] !== '',
+					'kant'  => $p['x'] > 75 ? 'links' : 'rechts',
+					'link'  => $p['link'],
+				];
+			}
+			return [ $pins, nk_projecten( [ 'op_home' => true ] ), $aantal ];
+		}
+
+		$pins = [];
+		foreach ( (array) ( $s['pins'] ?? [] ) as $pin ) {
+			$pins[] = [
+				'naam'  => (string) $pin['naam'],
+				'type'  => in_array( $pin['type'], [ 'thuisbasis', 'onshore', 'offshore' ], true ) ? $pin['type'] : 'onshore',
+				'x'     => max( 0, min( 100, (float) $pin['x'] ) ),
+				'y'     => max( 0, min( 100, (float) $pin['y'] ) ),
+				'label' => $pin['label_tonen'] === 'yes',
+				'kant'  => $pin['label_kant'] === 'links' ? 'links' : 'rechts',
+				'link'  => nk_link_attrs( $pin['link'] ?? [] ),
+			];
+		}
+		$kaarten = [];
+		foreach ( (array) ( $s['projecten'] ?? [] ) as $k ) {
+			$kaarten[] = nk_project_normaliseer( [
+				'titel'   => (string) $k['titel'],
+				'tags'    => (string) $k['tags'],
+				'meta'    => (string) $k['meta'],
+				'foto'    => $k['foto'] ?? [],
+				'voor_na' => ( $k['voor_en_na'] ?? '' ) === 'yes',
+				'link'    => nk_link_attrs( $k['link'] ?? [] ),
+				'x'       => $k['kaart_x'] ?? '',
+				'y'       => $k['kaart_y'] ?? '',
+			] );
+		}
+		return [ $pins, $kaarten, array_count_values( array_column( $pins, 'type' ) ) ];
+	}
+
 	protected function render(): void {
 		$s    = $this->get_settings_for_display();
 		$link = $this->link( $s );
+		[ $pins, $kaarten, $tellers ] = $this->gegevens( $s );
+		$aantal = fn( string $type ) => (string) ( $tellers[ $type ] ?? 0 );
+		$legenda = [
+			'onshore'  => str_replace( '{aantal}', $aantal( 'onshore' ), (string) $s['legenda_onshore'] ),
+			'offshore' => str_replace( '{aantal}', $aantal( 'offshore' ), (string) $s['legenda_offshore'] ),
+		];
 		?>
-		<?php $mee = ( $s['kaart_mee'] ?? 'yes' ) === 'yes' && ! empty( $s['projecten'] ); ?>
+		<?php $mee = ( $s['kaart_mee'] ?? 'yes' ) === 'yes' && $kaarten; ?>
 		<?php $tempo = max( 30, min( 100, (int) ( $s['scroll_tempo']['size'] ?? 60 ) ) ); ?>
 		<div class="nk-werkgebied<?php echo $mee ? ' nk-werkgebied--mee' : ''; ?>" data-nk-werkgebied data-tempo="<?php echo esc_attr( (string) $tempo ); ?>">
 			<div class="nk-werkgebied__boven">
 				<div class="nk-werkgebied__kop">
 					<?php echo nk_sectiekop( (string) $s['label'], (string) $s['titel'], (string) $s['intro'] ); ?>
 					<ul class="nk-werkgebied__legenda">
-						<?php if ( $s['legenda_onshore'] !== '' ) : ?>
-							<li><span class="nk-werkgebied__bol nk-werkgebied__bol--onshore" aria-hidden="true"></span><?php echo nk_icoon( 'onshore', 20 ); ?><span><?php echo esc_html( $s['legenda_onshore'] ); ?></span></li>
-						<?php endif; ?>
-						<?php if ( $s['legenda_offshore'] !== '' ) : ?>
-							<li><span class="nk-werkgebied__bol nk-werkgebied__bol--offshore" aria-hidden="true"></span><?php echo nk_icoon( 'offshore', 20 ); ?><span><?php echo esc_html( $s['legenda_offshore'] ); ?></span></li>
-						<?php endif; ?>
+						<?php foreach ( $legenda as $type => $tekst ) : ?>
+							<?php if ( $tekst !== '' ) : ?>
+								<li><span class="nk-werkgebied__bol nk-werkgebied__bol--<?php echo esc_attr( $type ); ?>" aria-hidden="true"></span><?php echo nk_icoon( $type, 20 ); ?><span><?php echo esc_html( $tekst ); ?></span></li>
+							<?php endif; ?>
+						<?php endforeach; ?>
 					</ul>
 					<?php if ( $link ) : ?>
 						<a class="nk-pijllink nk-werkgebied__link"<?php echo nk_link_attrs( $s['link'] ); ?>><?php echo $link; ?></a>
@@ -274,18 +352,15 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 					<?php if ( $s['zee_label'] !== '' ) : ?>
 						<span class="nk-werkgebied__zee" aria-hidden="true"><?php echo esc_html( $s['zee_label'] ); ?></span>
 					<?php endif; ?>
-					<?php foreach ( (array) $s['pins'] as $pin ) : ?>
+					<?php foreach ( $pins as $pin ) : ?>
 						<?php
-						$x       = max( 0, min( 100, (float) $pin['x'] ) );
-						$y       = max( 0, min( 100, (float) $pin['y'] ) );
-						$type    = in_array( $pin['type'], [ 'thuisbasis', 'onshore', 'offshore' ], true ) ? $pin['type'] : 'onshore';
-						$klassen = 'nk-pin nk-pin--' . $type . ( $pin['label_tonen'] === 'yes' ? ' nk-pin--label nk-pin--' . ( $pin['label_kant'] === 'links' ? 'links' : 'rechts' ) : '' );
-						$tag     = ! empty( $pin['link']['url'] ) ? 'a' : 'span';
-						$stijl   = sprintf( 'left:%s%%;top:%s%%', esc_attr( (string) $x ), esc_attr( (string) $y ) );
+						$klassen = 'nk-pin nk-pin--' . $pin['type'] . ( $pin['label'] ? ' nk-pin--label nk-pin--' . $pin['kant'] : '' );
+						$tag     = $pin['link'] !== '' ? 'a' : 'span';
+						$stijl   = sprintf( 'left:%s%%;top:%s%%', esc_attr( (string) $pin['x'] ), esc_attr( (string) $pin['y'] ) );
 						?>
-						<<?php echo $tag; ?> class="<?php echo esc_attr( $klassen ); ?>" style="<?php echo $stijl; ?>"<?php echo $tag === 'a' ? nk_link_attrs( $pin['link'] ) : ''; ?>>
+						<<?php echo $tag; ?> class="<?php echo esc_attr( $klassen ); ?>" style="<?php echo $stijl; ?>"<?php echo $tag === 'a' ? $pin['link'] : ''; // phpcs:ignore ?>>
 							<span class="nk-pin__bol" aria-hidden="true"></span>
-							<span class="nk-pin__label<?php echo $pin['label_tonen'] === 'yes' ? '' : ' nk-sr-only'; ?>"><?php echo esc_html( $pin['naam'] ); ?></span>
+							<span class="nk-pin__label<?php echo $pin['label'] ? '' : ' nk-sr-only'; ?>"><?php echo esc_html( $pin['naam'] ); ?></span>
 						</<?php echo $tag; ?>>
 					<?php endforeach; ?>
 					<?php if ( $mee ) : ?>
@@ -298,23 +373,18 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 				</div>
 			</div>
 
-			<?php if ( ! empty( $s['projecten'] ) ) : ?>
+			<?php if ( $kaarten ) : ?>
 				<ul class="nk-werkgebied__projecten">
-					<?php foreach ( $s['projecten'] as $kaart ) : ?>
-						<?php $tag = ! empty( $kaart['link']['url'] ) ? 'a' : 'div'; ?>
+					<?php foreach ( $kaarten as $kaart ) : ?>
 						<?php
-						$kx   = $kaart['kaart_x'] ?? '';
-						$ky   = $kaart['kaart_y'] ?? '';
-						$plek = '';
-						if ( $mee && is_numeric( $kx ) && is_numeric( $ky ) ) {
-							$plek = sprintf( ' data-x="%s" data-y="%s"', esc_attr( (string) max( 0, min( 100, (float) $kx ) ) ), esc_attr( (string) max( 0, min( 100, (float) $ky ) ) ) );
-						}
+						$tag  = $kaart['link'] !== '' ? 'a' : 'div';
+						$plek = $mee && $kaart['op_kaart'] ? sprintf( ' data-x="%s" data-y="%s"', esc_attr( (string) $kaart['x'] ), esc_attr( (string) $kaart['y'] ) ) : '';
 						?>
 						<li data-nk-project<?php echo $plek; // phpcs:ignore ?> data-titel="<?php echo esc_attr( $kaart['titel'] ); ?>">
-							<<?php echo $tag; ?> class="nk-projectkaart"<?php echo $tag === 'a' ? nk_link_attrs( $kaart['link'] ) : ''; ?>>
+							<<?php echo $tag; ?> class="nk-projectkaart"<?php echo $kaart['link']; // phpcs:ignore ?>>
 								<span class="nk-projectkaart__beeld">
 									<?php echo nk_beeld( $kaart['foto'], 'large', '', (string) $kaart['titel'] ); ?>
-									<?php if ( $kaart['voor_en_na'] === 'yes' ) : ?>
+									<?php if ( $kaart['voor_na'] ) : ?>
 										<span class="nk-projectkaart__badge">Voor en na</span>
 									<?php endif; ?>
 								</span>

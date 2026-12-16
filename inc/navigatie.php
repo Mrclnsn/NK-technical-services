@@ -51,10 +51,12 @@ function nk_diensten(): array {
 }
 
 // Is dit het actieve menu-item? Ook actief op kindpagina's (dienstpagina's onder Diensten).
+// Filter nk_is_actief: andere paginasoorten (zoals een projectpagina) aan een menu-item koppelen.
 function nk_is_actief( string $pad ): bool {
-	if ( ! is_page() ) {
-		return false;
+	$actief = false;
+	if ( is_page() ) {
+		$huidig = trim( (string) get_page_uri( get_queried_object_id() ), '/' );
+		$actief = $huidig === $pad || str_starts_with( $huidig, $pad . '/' );
 	}
-	$huidig = trim( (string) get_page_uri( get_queried_object_id() ), '/' );
-	return $huidig === $pad || str_starts_with( $huidig, $pad . '/' );
+	return (bool) apply_filters( 'nk_is_actief', $actief, $pad );
 }
