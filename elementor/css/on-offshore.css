@@ -1,0 +1,103 @@
+/* Blok "On- en offshore": twee panelen met foto en donker kaartje. */
+
+.nk-on-offshore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+}
+
+.nk-on-offshore__panelen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nk-space-6);
+}
+
+.nk-on-offshore__paneel {
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--nk-space-8);
+}
+
+.nk-on-offshore__foto {
+  position: absolute;
+  inset: 0;
+}
+.nk-on-offshore__foto .nk-beeld { height: 100%; }
+.nk-on-offshore__foto .nk-beeld--leeg {
+  background: var(--nk-staal-licht);
+  color: var(--nk-ink-gedempt);
+  align-items: flex-start;
+  padding-top: 160px;
+}
+
+.nk-on-offshore__kaart {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-4);
+  padding: var(--nk-space-8);
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+}
+
+.nk-on-offshore__titel {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-3);
+  font-family: var(--nk-font-kop);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--nk-on-antraciet);
+}
+.nk-on-offshore__titel .nk-icoon { width: 28px; height: 28px; }
+
+.nk-on-offshore__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nk-on-offshore__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nk-space-4);
+  padding-block: 10px;
+  border-top: 1px solid var(--nk-border-donker);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-on-antraciet);
+  text-decoration: none;
+  transition: color .2s;
+}
+.nk-on-offshore__links li + li .nk-on-offshore__link { margin-top: var(--nk-space-4); }
+.nk-on-offshore__link .nk-icoon { width: 20px; height: 20px; transition: transform .2s; }
+.nk-on-offshore__link:hover { color: var(--nk-rood-tekst-donker); }
+.nk-on-offshore__link:hover .nk-icoon,
+.nk-on-offshore__link:focus-visible .nk-icoon { transform: translateX(4px); }
+
+@media (max-width: 1024px) {
+  .nk-on-offshore__paneel { min-height: 480px; padding: var(--nk-space-6); }
+  .nk-on-offshore__kaart { padding: var(--nk-space-6); }
+  .nk-on-offshore__titel { font-size: 36px; }
+}
+
+@media (max-width: 768px) {
+  .nk-on-offshore { gap: var(--nk-space-8); }
+  .nk-on-offshore__panelen { grid-template-columns: 1fr; }
+  .nk-on-offshore__paneel { min-height: 400px; padding: 20px; }
+  .nk-on-offshore__foto .nk-beeld--leeg { padding-top: 96px; }
+  .nk-on-offshore__kaart { padding: 20px; gap: var(--nk-space-3); }
+  .nk-on-offshore__titel { font-size: 32px; }
+  .nk-on-offshore__titel .nk-icoon { width: 24px; height: 24px; }
+  .nk-on-offshore__link { font-size: 16px; }
+  .nk-on-offshore__links li + li .nk-on-offshore__link { margin-top: var(--nk-space-2); }
+}

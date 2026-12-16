@@ -1,0 +1,162 @@
+/* Blok "Dienstenoverzicht": kopregel met filters, raster met dienstkaarten en balk. */
+
+.nk-dienstenoverzicht {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+}
+
+.nk-dienstenoverzicht__kopregel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--nk-space-12);
+}
+.nk-dienstenoverzicht__kopregel .nk-sectiekop { max-width: 720px; }
+
+/* Filterknoppen (component Filter) */
+.nk-dienstenoverzicht .nk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nk-space-2);
+  flex-shrink: 0;
+}
+.nk-dienstenoverzicht .nk-filter {
+  padding: 12px 20px;
+  min-height: 42px;
+  border: 1px solid var(--nk-border-sterk);
+  border-radius: var(--nk-radius);
+  background: transparent;
+  color: var(--nk-ink);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.nk-dienstenoverzicht .nk-filter:hover { border-color: var(--nk-antraciet); }
+.nk-dienstenoverzicht .nk-filter[aria-pressed="true"] {
+  background: var(--nk-antraciet);
+  border-color: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+}
+
+/* Raster */
+.nk-dienstenoverzicht__raster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nk-space-6);
+}
+.nk-dienstenoverzicht__item[hidden] { display: none; }
+.nk-dienstenoverzicht__item { display: flex; }
+
+/* Dienstkaart · Foto */
+.nk-dienstkaart {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 4px;
+  overflow: hidden;
+  color: var(--nk-ink);
+  text-decoration: none;
+  transition: border-color .2s;
+}
+a.nk-dienstkaart:hover { border-color: var(--nk-antraciet); }
+
+.nk-dienstkaart__beeld {
+  height: 240px;
+  overflow: hidden;
+}
+.nk-dienstkaart__beeld .nk-beeld { height: 100%; transition: transform .4s; }
+.nk-dienstkaart__beeld .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+a.nk-dienstkaart:hover .nk-dienstkaart__beeld img.nk-beeld { transform: scale(1.06); }
+
+.nk-dienstkaart__inhoud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-3);
+  padding: 28px;
+  flex: 1;
+}
+
+.nk-dienstkaart__tag {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nk-rood-tekst);
+}
+.nk-dienstkaart__tag .nk-icoon { width: 16px; height: 16px; }
+
+.nk-dienstkaart__tekst {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-ink-gedempt);
+}
+
+.nk-dienstkaart__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  margin-top: auto;
+  padding-top: var(--nk-space-1);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-ink);
+}
+.nk-dienstkaart__link .nk-icoon { width: 20px; height: 20px; transition: transform .2s; }
+a.nk-dienstkaart:hover .nk-dienstkaart__link .nk-icoon,
+a.nk-dienstkaart:focus-visible .nk-dienstkaart__link .nk-icoon { transform: translateX(4px); }
+
+/* Balk "Staat jouw klus er niet tussen?" */
+.nk-dienstenoverzicht__balk {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-6);
+  padding: 28px 32px;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 4px;
+}
+.nk-dienstenoverzicht__balktekst {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-1);
+}
+.nk-dienstenoverzicht__balkintro { color: var(--nk-ink-gedempt); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-dienstenoverzicht__item.is-zichtbaar { animation: nk-do-in .25s ease-out both; }
+  @keyframes nk-do-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
+@media (max-width: 1024px) {
+  .nk-dienstenoverzicht__kopregel { flex-direction: column; align-items: flex-start; gap: var(--nk-space-6); }
+  .nk-dienstenoverzicht__raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .nk-dienstenoverzicht { gap: var(--nk-space-8); }
+  .nk-dienstenoverzicht__raster { grid-template-columns: 1fr; }
+  .nk-dienstkaart__beeld { height: 220px; }
+  .nk-dienstkaart__inhoud { padding: 28px 20px; }
+  .nk-dienstenoverzicht__balk { flex-direction: column; align-items: flex-start; padding: 28px 20px; }
+}
