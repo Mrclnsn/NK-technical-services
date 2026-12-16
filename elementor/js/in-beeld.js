@@ -15,21 +15,21 @@
   function maakLightbox() {
     if (lb) return lb;
     var d = document.createElement('dialog');
-    d.className = 'nk-lightbox';
+    d.className = 'nk-beeldbox';
     d.setAttribute('aria-label', 'Beeld vergroot');
     d.innerHTML =
-      '<div class="nk-lightbox__media"></div>' +
-      '<p class="nk-lightbox__tekst nk-klein"></p>' +
-      '<button type="button" class="nk-lightbox__knop nk-lightbox__vorige" aria-label="Vorige">' + pijl('M15 18L9 12L15 6') + '</button>' +
-      '<button type="button" class="nk-lightbox__knop nk-lightbox__volgende" aria-label="Volgende">' + pijl('M9 18L15 12L9 6') + '</button>' +
-      '<button type="button" class="nk-lightbox__knop nk-lightbox__sluit" aria-label="Sluiten">' + pijl('M6 6L18 18M18 6L6 18') + '</button>';
+      '<div class="nk-beeldbox__media"></div>' +
+      '<p class="nk-beeldbox__tekst nk-klein"></p>' +
+      '<button type="button" class="nk-beeldbox__knop nk-beeldbox__vorige" aria-label="Vorige">' + pijl('M15 18L9 12L15 6') + '</button>' +
+      '<button type="button" class="nk-beeldbox__knop nk-beeldbox__volgende" aria-label="Volgende">' + pijl('M9 18L15 12L9 6') + '</button>' +
+      '<button type="button" class="nk-beeldbox__knop nk-beeldbox__sluit" aria-label="Sluiten">' + pijl('M6 6L18 18M18 6L6 18') + '</button>';
     document.body.appendChild(d);
 
-    lb = { el: d, media: d.querySelector('.nk-lightbox__media'), tekst: d.querySelector('.nk-lightbox__tekst'), lijst: [], index: 0, terug: null };
+    lb = { el: d, media: d.querySelector('.nk-beeldbox__media'), tekst: d.querySelector('.nk-beeldbox__tekst'), lijst: [], index: 0, terug: null };
 
-    d.querySelector('.nk-lightbox__sluit').addEventListener('click', sluit);
-    d.querySelector('.nk-lightbox__vorige').addEventListener('click', function () { toon(lb.index - 1); });
-    d.querySelector('.nk-lightbox__volgende').addEventListener('click', function () { toon(lb.index + 1); });
+    d.querySelector('.nk-beeldbox__sluit').addEventListener('click', sluit);
+    d.querySelector('.nk-beeldbox__vorige').addEventListener('click', function () { toon(lb.index - 1); });
+    d.querySelector('.nk-beeldbox__volgende').addEventListener('click', function () { toon(lb.index + 1); });
     d.addEventListener('click', function (e) { if (e.target === d || e.target === lb.media) sluit(); });
     d.addEventListener('close', function () {
       lb.media.innerHTML = '';
@@ -72,8 +72,8 @@
     lb.tekst.textContent = tekst;
     lb.tekst.hidden = tekst === '';
     var meer = n > 1;
-    lb.el.querySelector('.nk-lightbox__vorige').hidden = !meer;
-    lb.el.querySelector('.nk-lightbox__volgende').hidden = !meer;
+    lb.el.querySelector('.nk-beeldbox__vorige').hidden = !meer;
+    lb.el.querySelector('.nk-beeldbox__volgende').hidden = !meer;
   }
 
   function open(knop) {
@@ -88,7 +88,7 @@
     } else {
       lb.el.setAttribute('open', '');
     }
-    lb.el.querySelector('.nk-lightbox__sluit').focus();
+    lb.el.querySelector('.nk-beeldbox__sluit').focus();
   }
 
   function sluit() {
