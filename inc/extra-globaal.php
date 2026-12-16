@@ -86,6 +86,14 @@ add_action( 'customize_register', function ( WP_Customize_Manager $wpc ) {
 		'section'   => 'nk_bedrijf',
 		'mime_type' => 'image',
 	] ) );
+
+	$wpc->add_setting( 'nk_vloeiend_scrollen', [ 'default' => true, 'sanitize_callback' => 'wp_validate_boolean' ] );
+	$wpc->add_control( 'nk_vloeiend_scrollen', [
+		'label'       => 'Vloeiend scrollen',
+		'description' => 'De pagina glijdt zacht na bij scrollen met muis of trackpad. Niet op telefoons en niet voor bezoekers die minder beweging hebben ingesteld.',
+		'section'     => 'nk_bedrijf',
+		'type'        => 'checkbox',
+	] );
 }, 20 );
 
 add_action( 'wp_enqueue_scripts', function () {
@@ -100,6 +108,14 @@ add_action( 'wp_enqueue_scripts', function () {
 		'maxAantal'  => function_exists( 'nk_upload_limieten' ) ? nk_upload_limieten()['aantal'] : 5,
 		'fout'       => 'Versturen lukte niet. Probeer het opnieuw of bel ' . nk_optie( 'telefoon' ) . '.',
 	] );
+
+	// Vloeiend scrollen (Lenis 1.3.31, MIT, assets/vendor/lenis). Niet in de Elementor-editor.
+	$in_editor = class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode();
+	if ( get_theme_mod( 'nk_vloeiend_scrollen', true ) && ! $in_editor ) {
+		wp_enqueue_style( 'nk-lenis', $uri . '/assets/vendor/lenis/lenis.css', [], '1.3.31' );
+		wp_enqueue_script( 'nk-lenis', $uri . '/assets/vendor/lenis/lenis.min.js', [], '1.3.31', [ 'strategy' => 'defer', 'in_footer' => true ] );
+		wp_enqueue_script( 'nk-vloeiend', $uri . '/assets/js/vloeiend.js', [ 'nk-lenis' ], nk_asset_versie( '/assets/js/vloeiend.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
+	}
 } );
 
 // Aanvraagpaneel onderaan elke pagina (niet in de Elementor-editor zelf).

@@ -164,7 +164,11 @@
       var volgende = sectie.nextElementSibling;
       if (!volgende) return;
       // scroll-padding-top op html houdt rekening met de vaste kop.
-      volgende.scrollIntoView({ behavior: minderBeweging.matches ? 'auto' : 'smooth', block: 'start' });
+      if (window.nkScroll) {
+        window.nkScroll.naar(volgende); // vloeiend scrollen staat aan
+      } else {
+        volgende.scrollIntoView({ behavior: minderBeweging.matches ? 'auto' : 'smooth', block: 'start' });
+      }
       var doel = volgende.querySelector('h1, h2, h3, a, button');
       if (doel) {
         if (!doel.matches('a, button')) doel.setAttribute('tabindex', '-1');
