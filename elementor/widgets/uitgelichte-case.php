@@ -48,13 +48,7 @@ class NK_Widget_Uitgelichte_Case extends \Elementor\Widget_Base {
 			'condition' => $handmatig,
 			'label'   => 'Intro',
 			'type'    => $cm::TEXTAREA,
-			'default' => 'Een versleten pompfundatie bij een voedingsmiddelenproducent in Emmen, vervangen en opnieuw uitgelijnd tijdens de geplande stop. Sleep de schuif om te vergelijken.',
-		] );
-		$this->add_control( 'intro_extra', [
-			'label'     => 'Zin na de omschrijving',
-			'type'      => $cm::TEXT,
-			'default'   => 'Sleep de schuif om te vergelijken.',
-			'condition' => $cms,
+			'default' => 'Een versleten pompfundatie bij een voedingsmiddelenproducent in Emmen, vervangen en opnieuw uitgelijnd tijdens de geplande stop.',
 		] );
 		$this->add_control( 'project_link_tekst', [
 			'label'       => 'Link naar de projectpagina',
@@ -168,11 +162,7 @@ class NK_Widget_Uitgelichte_Case extends \Elementor\Widget_Base {
 	// De case in de vorm van nk_project(): het uitgelichte project of de handmatige invoer.
 	private function gegevens( array $s ): ?array {
 		if ( ( $s['projectbron'] ?? 'cms' ) !== 'handmatig' ) {
-			$p = nk_project_uitgelicht();
-			if ( $p && ( $s['intro_extra'] ?? '' ) !== '' && $p['voor'] && $p['na'] ) {
-				$p['intro'] = trim( $p['intro'] . ' ' . $s['intro_extra'] );
-			}
-			return $p;
+			return nk_project_uitgelicht();
 		}
 		return nk_project_normaliseer( [
 			'titel'      => (string) $s['titel'],
