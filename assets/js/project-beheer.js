@@ -1,0 +1,68 @@
+/**
+ * Beheer van een project: foto's kiezen (mediabibliotheek) en de plek op de kaart
+ * zetten door op de kaart te klikken.
+ */
+(function () {
+  'use strict';
+
+  document.querySelectorAll('[data-nk-beeld]').forEach(function (blok) {
+    var invoer = blok.querySelector('[data-nk-beeld-id]');
+    var voorbeeld = blok.querySelector('[data-nk-beeld-voorbeeld]');
+    var weg = blok.querySelector('[data-nk-beeld-weg]');
+    var kader = null;
+
+    blok.querySelector('[data-nk-beeld-kies]').addEventListener('click', function () {
+      if (!window.wp || !wp.media) return;
+      if (!kader) {
+        kader = wp.media({ title: 'Foto kiezen', button: { text: 'Gebruiken' }, library: { type: 'image' }, multiple: false });
+        kader.on('select', function () {
+          var foto = kader.state().get('selection').first().toJSON();
+          var maat = (foto.sizes && (foto.sizes.thumbnail || foto.sizes.medium)) || foto;
+          invoer.value = foto.id;
+          voorbeeld.innerHTML = '';
+          var img = document.createElement('img');
+          img.src = maat.url;
+          img.alt = '';
+          voorbeeld.appendChild(img);
+          weg.hidden = false;
+        });
+      }
+      kader.open();
+    });
+
+    weg.addEventListener('click', function () {
+      invoer.value = '';
+      voorbeeld.innerHTML = '';
+      weg.hidden = true;
+    });
+  });
+
+  var kaart = document.querySelector('[data-nk-kaart]');
+  if (!kaart) return;
+  var pin = kaart.querySelector('[data-nk-kaart-pin]');
+  var x = document.querySelector('[data-nk-kaart-x]');
+  var y = document.querySelector('[data-nk-kaart-y]');
+
+  function toon() {
+    var heeft = x.value !== '' && y.value !== '';
+    pin.hidden = !heeft;
+    if (heeft) {
+      pin.style.left = x.value + '%';
+      pin.style.top = y.value + '%';
+    }
+  }
+
+  kaart.addEventListener('click', function (e) {
+    var r = kaart.getBoundingClientRect();
+    x.value = (Math.round((e.clientX - r.left) / r.width * 1000) / 10).toString();
+    y.value = (Math.round((e.clientY - r.top) / r.height * 1000) / 10).toString();
+    toon();
+  });
+  x.addEventListener('input', toon);
+  y.addEventListener('input', toon);
+  document.querySelector('[data-nk-kaart-weg]').addEventListener('click', function () {
+    x.value = '';
+    y.value = '';
+    toon();
+  });
+})();

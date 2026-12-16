@@ -3,6 +3,8 @@
  * Projectoverzicht: filters (alles, onshore, offshore, voor en na), een
  * uitgelicht project met voor/na-slider, een raster met projectkaarten en
  * een knop "Meer projecten laden". Filteren en laden gebeurt client-side.
+ * Bron "Projecten uit het CMS" (standaard): de projecten uit het menu Projecten
+ * (inc/extra-projecten.php); het uitgelichte project staat bovenaan.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,6 +23,22 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 	}
 
 	protected function register_controls(): void {
+		$handmatig = [ 'projectbron' => 'handmatig' ];
+
+		// Bron
+		$this->start_controls_section( 'sectie_bron', [
+			'label' => 'Bron',
+			'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
+		] );
+		$this->add_control( 'projectbron', [
+			'label'       => 'Projecten',
+			'type'        => \Elementor\Controls_Manager::SELECT,
+			'default'     => 'cms',
+			'options'     => [ 'cms' => 'Uit het CMS (menu Projecten)', 'handmatig' => 'Handmatig in dit blok' ],
+			'description' => 'Uit het CMS: alle gepubliceerde projecten, op volgorde. Het project met "Uitgelicht" staat bovenaan.',
+		] );
+		$this->end_controls_section();
+
 		// Filters
 		$this->start_controls_section( 'sectie_filters', [
 			'label' => 'Filters',
@@ -70,33 +88,33 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 			'type'        => \Elementor\Controls_Manager::TEXT,
 			'default'     => 'Pompfundatie vervangen en uitgelijnd',
 			'label_block' => true,
-			'condition'   => $voorwaarde,
+			'condition'   => $voorwaarde + $handmatig,
 		] );
 		$this->add_control( 'uit_tekst', [
 			'label'     => 'Tekst',
 			'type'      => \Elementor\Controls_Manager::TEXTAREA,
 			'default'   => 'Tijdens een geplande stop van twee dagen. Oude fundatie verwijderd, nieuwe geplaatst en de pomp opnieuw uitgelijnd.',
-			'condition' => $voorwaarde,
+			'condition'   => $voorwaarde + $handmatig,
 		] );
 		$this->add_control( 'uit_werkgebied', [
 			'label'     => 'Werkgebied (voor het filter)',
 			'type'      => \Elementor\Controls_Manager::SELECT,
 			'default'   => 'onshore',
 			'options'   => $this->werkgebieden(),
-			'condition' => $voorwaarde,
+			'condition'   => $voorwaarde + $handmatig,
 		] );
 		$this->add_control( 'uit_foto_voor', [
 			'label'     => 'Foto voor',
 			'type'      => \Elementor\Controls_Manager::MEDIA,
 			'default'   => [ 'url' => '' ],
-			'condition' => $voorwaarde,
+			'condition'   => $voorwaarde + $handmatig,
 		] );
 		$this->add_control( 'uit_foto_na', [
 			'label'       => 'Foto na',
 			'type'        => \Elementor\Controls_Manager::MEDIA,
 			'default'     => [ 'url' => '' ],
 			'description' => 'Gebruik twee foto’s vanaf hetzelfde standpunt.',
-			'condition'   => $voorwaarde,
+			'condition'   => $voorwaarde + $handmatig,
 		] );
 		$this->add_control( 'uit_label_voor', [
 			'label'     => 'Label voor',
@@ -111,16 +129,17 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 			'condition' => $voorwaarde,
 		] );
 		$this->add_control( 'uit_linktekst', [
-			'label'     => 'Linktekst',
-			'type'      => \Elementor\Controls_Manager::TEXT,
-			'default'   => 'Lees het hele project',
-			'condition' => $voorwaarde,
+			'label'       => 'Linktekst',
+			'type'        => \Elementor\Controls_Manager::TEXT,
+			'default'     => 'Lees het hele project',
+			'description' => 'Uit het CMS linkt hij naar de projectpagina.',
+			'condition'   => $voorwaarde,
 		] );
 		$this->add_control( 'uit_link', [
 			'label'       => 'Link',
 			'type'        => \Elementor\Controls_Manager::URL,
 			'description' => 'Zonder link wordt de linktekst niet getoond.',
-			'condition'   => $voorwaarde,
+			'condition'   => $voorwaarde + $handmatig,
 		] );
 		$this->end_controls_section();
 
@@ -172,6 +191,7 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 		] );
 		$this->add_control( 'projecten', [
 			'label'       => 'Projecten',
+			'condition'   => $handmatig,
 			'type'        => \Elementor\Controls_Manager::REPEATER,
 			'fields'      => $rep->get_controls(),
 			'title_field' => '{{{ titel }}}',
@@ -200,10 +220,42 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 	}
 
+	// Uitgelicht project en de lijst, in de vorm van nk_project().
+	private function gegevens( array $s ): array {
+		$uit = null;
+		if ( ( $s['projectbron'] ?? 'cms' ) !== 'handmatig' ) {
+			$uit = ! empty( $s['toon_uitgelicht'] ) ? nk_project_uitgelicht() : null;
+			return [ $uit, nk_projecten( [ 'uitsluiten' => $uit ? [ $uit['id'] ] : [] ] ) ];
+		}
+		if ( ! empty( $s['toon_uitgelicht'] ) ) {
+			$uit = nk_project_normaliseer( [
+				'titel'      => (string) ( $s['uit_titel'] ?? '' ),
+				'intro'      => (string) ( $s['uit_tekst'] ?? '' ),
+				'werkgebied' => (string) ( $s['uit_werkgebied'] ?? '' ),
+				'voor'       => $s['uit_foto_voor'] ?? [],
+				'na'         => $s['uit_foto_na'] ?? [],
+				'voor_na'    => true,
+				'link'       => nk_link_attrs( $s['uit_link'] ?? [] ),
+			] );
+		}
+		$lijst = [];
+		foreach ( (array) ( $s['projecten'] ?? [] ) as $p ) {
+			$lijst[] = nk_project_normaliseer( [
+				'titel'      => (string) ( $p['titel'] ?? '' ),
+				'werkgebied' => (string) ( $p['werkgebied'] ?? '' ),
+				'dienst'     => (string) ( $p['dienst'] ?? '' ),
+				'meta'       => (string) ( $p['meta'] ?? '' ),
+				'foto'       => $p['foto'] ?? [],
+				'voor_na'    => ! empty( $p['voor_na'] ),
+				'link'       => nk_link_attrs( $p['link'] ?? [] ),
+			] );
+		}
+		return [ $uit, $lijst ];
+	}
+
 	protected function render(): void {
 		$s          = $this->get_settings_for_display();
-		$projecten  = is_array( $s['projecten'] ?? null ) ? $s['projecten'] : [];
-		$gebieden   = $this->werkgebieden();
+		[ $uit, $projecten ] = $this->gegevens( $s );
 		$per_pagina = max( 1, (int) ( $s['per_pagina'] ?? 6 ) );
 		$id         = 'nk-po-' . $this->get_id();
 		$voor_na    = (string) ( $s['filter_voor_na'] ?? 'Voor en na' );
@@ -227,14 +279,14 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 			<p class="nk-sr-only" role="status" aria-live="polite" data-nk-filter-status></p>
 
 			<div class="nk-projectoverzicht__lijst" id="<?php echo esc_attr( $id ); ?>">
-				<?php if ( ! empty( $s['toon_uitgelicht'] ) ) :
-					$uit_gebied = isset( $gebieden[ $s['uit_werkgebied'] ?? '' ] ) ? $s['uit_werkgebied'] : 'onshore';
-					$uit_link   = nk_link_attrs( $s['uit_link'] ?? [] );
+				<?php if ( $uit ) :
+					$uit_gebied = $uit['werkgebied'];
+					$uit_link   = $uit['link'];
 					?>
-					<article class="nk-projectoverzicht__uitgelicht" data-nk-filter-item data-nk-vast data-categorieen="<?php echo esc_attr( $uit_gebied . ' voor-en-na' ); ?>">
+					<article class="nk-projectoverzicht__uitgelicht" data-nk-filter-item data-nk-vast data-categorieen="<?php echo esc_attr( $uit_gebied . ( $uit['voor_na'] ? ' voor-en-na' : '' ) ); ?>">
 						<div class="nk-voorna" style="--nk-voorna-pos: 50%;">
-							<div class="nk-voorna__na"><?php echo nk_beeld( $s['uit_foto_na'] ?? [], 'large', '', trim( $s['uit_label_na'] . ': ' . $s['uit_titel'], ': ' ) ); // phpcs:ignore ?></div>
-							<div class="nk-voorna__voor"><?php echo nk_beeld( $s['uit_foto_voor'] ?? [], 'large', '', trim( $s['uit_label_voor'] . ': ' . $s['uit_titel'], ': ' ) ); // phpcs:ignore ?></div>
+							<div class="nk-voorna__na"><?php echo nk_beeld( $uit['na'], 'large', '', trim( $s['uit_label_na'] . ': ' . $uit['titel'], ': ' ) ); // phpcs:ignore ?></div>
+							<div class="nk-voorna__voor"><?php echo nk_beeld( $uit['voor'], 'large', '', trim( $s['uit_label_voor'] . ': ' . $uit['titel'], ': ' ) ); // phpcs:ignore ?></div>
 							<span class="nk-voorna__lijn" aria-hidden="true"></span>
 							<input class="nk-voorna__schuif" type="range" min="0" max="100" step="1" value="50" aria-label="<?php echo esc_attr( sprintf( 'Vergelijk %s en %s', strtolower( (string) $s['uit_label_voor'] ), strtolower( (string) $s['uit_label_na'] ) ) ); ?>" aria-valuetext="50%">
 							<span class="nk-voorna__greep" aria-hidden="true"><?php echo nk_icoon( 'schuif', 24 ); // phpcs:ignore ?></span>
@@ -249,9 +301,9 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 							<?php if ( ! empty( $s['uit_label'] ) ) : ?>
 								<p class="nk-label"><?php echo esc_html( (string) $s['uit_label'] ); ?></p>
 							<?php endif; ?>
-							<h2 class="nk-kop-2"><?php echo esc_html( (string) $s['uit_titel'] ); ?></h2>
-							<?php if ( ! empty( $s['uit_tekst'] ) ) : ?>
-								<p class="nk-projectoverzicht__uitintro"><?php echo esc_html( (string) $s['uit_tekst'] ); ?></p>
+							<h2 class="nk-kop-2"><?php echo esc_html( (string) $uit['titel'] ); ?></h2>
+							<?php if ( $uit['intro'] !== '' ) : ?>
+								<p class="nk-projectoverzicht__uitintro"><?php echo esc_html( $uit['intro'] ); ?></p>
 							<?php endif; ?>
 							<?php if ( $uit_link !== '' && ! empty( $s['uit_linktekst'] ) ) : ?>
 								<a class="nk-projectoverzicht__link"<?php echo $uit_link; // phpcs:ignore ?>><span><?php echo esc_html( (string) $s['uit_linktekst'] ); ?></span><?php echo nk_icoon( 'pijl', 20 ); // phpcs:ignore ?></a>
@@ -262,29 +314,10 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 
 				<ul class="nk-projectoverzicht__raster">
 					<?php foreach ( $projecten as $i => $p ) :
-						$gebied = isset( $gebieden[ $p['werkgebied'] ?? '' ] ) ? $p['werkgebied'] : 'onshore';
-						$is_vn  = ! empty( $p['voor_na'] );
-						$cats   = $gebied . ( $is_vn ? ' voor-en-na' : '' );
-						$tags   = $gebieden[ $gebied ] . ( ! empty( $p['dienst'] ) ? ' · ' . $p['dienst'] : '' );
-						$link   = nk_link_attrs( $p['link'] ?? [] );
-						$tag    = $link !== '' ? 'a' : 'div';
+						$cats = $p['werkgebied'] . ( $p['voor_na'] ? ' voor-en-na' : '' );
 						?>
 						<li class="nk-projectoverzicht__item" data-nk-filter-item data-categorieen="<?php echo esc_attr( $cats ); ?>"<?php echo $i >= $per_pagina ? ' hidden' : ''; ?>>
-							<<?php echo $tag; // phpcs:ignore ?> class="nk-projectkaart"<?php echo $link; // phpcs:ignore ?>>
-								<div class="nk-projectkaart__beeld">
-									<?php echo nk_beeld( $p['foto'] ?? [], 'large' ); // phpcs:ignore ?>
-									<?php if ( $is_vn && $voor_na !== '' ) : ?>
-										<span class="nk-projectkaart__badge"><?php echo esc_html( $voor_na ); ?></span>
-									<?php endif; ?>
-								</div>
-								<div class="nk-projectkaart__inhoud">
-									<p class="nk-projectkaart__tags"><?php echo esc_html( $tags ); ?></p>
-									<h3 class="nk-kop-3"><?php echo esc_html( (string) $p['titel'] ); ?></h3>
-									<?php if ( ! empty( $p['meta'] ) ) : ?>
-										<p class="nk-klein nk-projectkaart__meta"><?php echo esc_html( (string) $p['meta'] ); ?></p>
-									<?php endif; ?>
-								</div>
-							</<?php echo $tag; // phpcs:ignore ?>>
+							<?php echo nk_project_kaart( $p, $voor_na ); // phpcs:ignore ?>
 						</li>
 					<?php endforeach; ?>
 				</ul>
