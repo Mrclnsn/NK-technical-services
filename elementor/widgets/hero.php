@@ -378,8 +378,14 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 								<iframe data-src="<?php echo esc_url( $film_emb ); ?>" title="<?php echo esc_attr( $film_titel ?: 'Video' ); ?>"
 									allow="autoplay; fullscreen; picture-in-picture; encrypted-media" tabindex="-1"></iframe>
 							<?php elseif ( $film_url ) : ?>
-								<video muted loop playsinline preload="metadata" <?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
-									<source src="<?php echo esc_url( $film_url ); ?>">
+								<?php
+								// autoplay: de browser start meteen, zonder op hero.js te wachten (bij "minder beweging" pauzeert hero.js).
+								// #t=0.1 zonder poster: iOS toont dan het eerste beeld in plaats van een leeg vak,
+								// ook als de video niet vanzelf speelt (bijv. in energiebesparingsmodus).
+								$film_bron = $poster ? $film_url : $film_url . '#t=0.1';
+								?>
+								<video muted loop playsinline autoplay preload="auto" <?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
+									<source src="<?php echo esc_url( $film_bron ); ?>">
 									<?php if ( ! empty( $s['film_ondertitels']['url'] ) ) : ?>
 										<track kind="subtitles" srclang="nl" label="Nederlands" default src="<?php echo esc_url( $s['film_ondertitels']['url'] ); ?>">
 									<?php endif; ?>
