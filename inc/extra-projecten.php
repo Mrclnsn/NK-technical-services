@@ -5,6 +5,7 @@
  * Nick maakt projecten aan onder "Projecten" in het beheer. Ze verschijnen vanzelf in:
  * - NK Projectoverzicht (pagina Projecten): alle projecten, het uitgelichte project bovenaan;
  * - NK Werkgebied (homepage): projecten met "Op de homepage", en alle projecten met een plek als pin;
+ *   de plek volgt vanzelf uit de plaats (OpenStreetMap), of Nick kiest hem zelf op de kaart;
  * - NK Uitgelichte case (homepage): het project met "Uitgelicht";
  * - een eigen detailpagina /projecten/{naam}/ (single-nk_project.php).
  *
@@ -71,7 +72,7 @@ function nk_project_velden(): array {
 		'werkgebied' => [ 'Werkgebied', 'werkgebied' ],
 		'dienst'     => [ 'Soort werk', 'tekst' ],
 		'klant'      => [ 'Klant', 'tekst' ],
-		'plaats'     => [ 'Plaats of gebied', 'tekst' ],
+		'plaats'     => [ 'Plaats of locatie', 'tekst' ],
 		'jaar'       => [ 'Jaar', 'tekst' ],
 		'duur'       => [ 'Duur of omvang', 'tekst' ],
 		'intro'      => [ 'Korte omschrijving', 'tekstvak' ],
@@ -80,6 +81,7 @@ function nk_project_velden(): array {
 		'voor_na'    => [ 'Voor-en-na-project', 'vinkje' ],
 		'quote'      => [ 'Quote van de klant', 'tekstvak' ],
 		'quote_bron' => [ 'Van wie is de quote', 'tekst' ],
+		'kaart_zelf' => [ 'Plek zelf kiezen', 'vinkje' ],
 		'kaart_x'    => [ 'Kaart: van links (%)', 'getal' ],
 		'kaart_y'    => [ 'Kaart: van boven (%)', 'getal' ],
 		'kaart_naam' => [ 'Naam op de kaart', 'tekst' ],
@@ -102,8 +104,9 @@ function nk_project( $post ): array {
 	if ( ! $post ) {
 		return [];
 	}
-	$id = $post->ID;
-	$v  = fn( string $k ) => nk_project_veld( $id, $k );
+	$id   = $post->ID;
+	$v    = fn( string $k ) => nk_project_veld( $id, $k );
+	$plek = nk_project_plek( $id );
 	return nk_project_normaliseer( [
 		'id'         => $id,
 		'titel'      => get_the_title( $id ),
@@ -121,8 +124,8 @@ function nk_project( $post ): array {
 		'voor_na'    => (bool) $v( 'voor_na' ),
 		'quote'      => (string) $v( 'quote' ),
 		'quote_bron' => (string) $v( 'quote_bron' ),
-		'x'          => $v( 'kaart_x' ),
-		'y'          => $v( 'kaart_y' ),
+		'x'          => $plek[0],
+		'y'          => $plek[1],
 		'kaart_naam' => (string) $v( 'kaart_naam' ),
 		'cijfers'    => is_array( $v( 'cijfers' ) ) ? $v( 'cijfers' ) : [],
 	] );
@@ -192,6 +195,100 @@ function nk_project_uitgelicht(): ?array {
 		'fields'      => 'ids',
 	] );
 	return $ids ? nk_project( $ids[0] ) : null;
+}
+
+/* --------------------------------------------------------------------------
+   Plek op de kaart
+   De kaart (assets/img/home/werkgebied-kaart.svg, 680 x 520) is gestileerd: rechts land,
+   links de zee. Daarom twee omrekeningen van breedte- en lengtegraad naar procenten:
+   - land (onshore): Noord-Nederland, ongeveer op schaal, in het lichte deel;
+   - zee (offshore): de Noordzee, in het grijze deel, onder het label "Noordzee".
+   De pin van de thuisbasis gebruikt dezelfde omrekening, zodat alles ten opzichte van
+   elkaar klopt.
+   -------------------------------------------------------------------------- */
+
+const NK_KAART_LAND = [ 'west' => 5.3, 'oost' => 7.3, 'noord' => 53.6, 'zuid' => 52.2, 'x' => [ 40, 95 ], 'y' => [ 10, 92 ], 'grens_x' => [ 38, 97 ], 'grens_y' => [ 5, 95 ] ];
+const NK_KAART_ZEE  = [ 'west' => 2.0, 'oost' => 5.0, 'noord' => 55.0, 'zuid' => 52.0, 'x' => [ 5, 30 ], 'y' => [ 25, 75 ], 'grens_x' => [ 3, 32 ], 'grens_y' => [ 25, 75 ] ];
+const NK_THUISBASIS = [ 52.8492, 6.6103 ]; // Westerbork
+const NK_ZEE        = [ 53.6, 3.6 ];       // "Noordzee" zonder precieze plek
+
+// Breedte- en lengtegraad naar een plek op de kaart, in procenten [ x, y ].
+function nk_kaart_plek( float $lat, float $lon, bool $zee = false ): array {
+	$g = $zee ? NK_KAART_ZEE : NK_KAART_LAND;
+	$x = $g['x'][0] + ( $lon - $g['west'] ) / ( $g['oost'] - $g['west'] ) * ( $g['x'][1] - $g['x'][0] );
+	$y = $g['y'][0] + ( $g['noord'] - $lat ) / ( $g['noord'] - $g['zuid'] ) * ( $g['y'][1] - $g['y'][0] );
+	return [
+		round( max( $g['grens_x'][0], min( $g['grens_x'][1], $x ) ), 1 ),
+		round( max( $g['grens_y'][0], min( $g['grens_y'][1], $y ) ), 1 ),
+	];
+}
+
+// Plek van een project: zelf gekozen, of uit de plaats. [ null, null ] als er geen plek is.
+function nk_project_plek( int $id ): array {
+	if ( nk_project_veld( $id, 'kaart_zelf' ) ) {
+		$x = nk_project_veld( $id, 'kaart_x' );
+		$y = nk_project_veld( $id, 'kaart_y' );
+		return is_numeric( $x ) && is_numeric( $y ) ? [ (float) $x, (float) $y ] : [ null, null ];
+	}
+	$lat = nk_project_veld( $id, 'lat' );
+	$lon = nk_project_veld( $id, 'lon' );
+	$zee = nk_project_veld( $id, 'werkgebied' ) === 'offshore';
+	return is_numeric( $lat ) && is_numeric( $lon ) ? nk_kaart_plek( (float) $lat, (float) $lon, $zee ) : [ null, null ];
+}
+
+/**
+ * Coördinaten van een plaats via OpenStreetMap (Nominatim). Uitkomsten worden bewaard,
+ * zodat elke plaats maar één keer wordt opgezocht. Een zee zonder precieze plek krijgt
+ * NK_ZEE. Geeft [ lat, lon ], null (niet gevonden) of false (zoeken lukte niet).
+ */
+function nk_plaats_zoeken( string $plaats ) {
+	$sleutel = mb_strtolower( trim( $plaats ) );
+	if ( $sleutel === '' ) {
+		return null;
+	}
+	$bewaard = (array) get_option( 'nk_plaatsen', [] );
+	if ( isset( $bewaard[ $sleutel ] ) ) {
+		return $bewaard[ $sleutel ];
+	}
+	$antwoord = wp_remote_get( add_query_arg( [
+		'format'          => 'jsonv2',
+		'limit'           => 1,
+		'accept-language' => 'nl',
+		'viewbox'         => '1,55.5,8,51', // voorkeur voor Nederland en de Noordzee
+		'q'               => $plaats,
+	], 'https://nominatim.openstreetmap.org/search' ), [
+		'timeout'    => 6,
+		'user-agent' => 'NK Technical Services website (' . home_url( '/' ) . ')',
+	] );
+	if ( is_wp_error( $antwoord ) || wp_remote_retrieve_response_code( $antwoord ) !== 200 ) {
+		return false; // Niet bewaren: later opnieuw proberen.
+	}
+	$data  = json_decode( wp_remote_retrieve_body( $antwoord ), true );
+	$eerst = is_array( $data ) ? ( $data[0] ?? null ) : null;
+	$plek  = null;
+	if ( $eerst && is_numeric( $eerst['lat'] ?? null ) && is_numeric( $eerst['lon'] ?? null ) ) {
+		$plek = ( $eerst['addresstype'] ?? '' ) === 'sea' ? NK_ZEE : [ (float) $eerst['lat'], (float) $eerst['lon'] ];
+	}
+	$bewaard[ $sleutel ] = $plek; // Ook "niet gevonden" bewaren; een andere schrijfwijze wordt wel opnieuw gezocht.
+	update_option( 'nk_plaatsen', $bewaard, false );
+	return $plek;
+}
+
+// Zet lat/lon van een project uit zijn plaats. Geeft false als de plaats niet gevonden is.
+function nk_project_plaats_bijwerken( int $id ): bool {
+	$plaats = (string) nk_project_veld( $id, 'plaats' );
+	$plek   = $plaats !== '' ? nk_plaats_zoeken( $plaats ) : null;
+	if ( $plek === false ) {
+		return false; // Zoeken lukte niet: de vorige plek blijft staan.
+	}
+	if ( $plek ) {
+		update_post_meta( $id, '_nk_lat', (string) $plek[0] );
+		update_post_meta( $id, '_nk_lon', (string) $plek[1] );
+		return true;
+	}
+	delete_post_meta( $id, '_nk_lat' );
+	delete_post_meta( $id, '_nk_lon' );
+	return $plaats === '';
 }
 
 /* --------------------------------------------------------------------------
@@ -348,11 +445,12 @@ function nk_project_metabox( WP_Post $post ): void {
 		<?php
 	};
 	$cijfers = is_array( $v( 'cijfers' ) ) ? $v( 'cijfers' ) : [];
-	$x       = $v( 'kaart_x' );
-	$y       = $v( 'kaart_y' );
+	$zelf    = (bool) $v( 'kaart_zelf' );
+	[ $x, $y ] = nk_project_plek( $post->ID );
 	?>
 	<style>
 		.nk-p-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 24px; }
+		.nk-p-rij[hidden] { display: none; }
 		.nk-p-kop { margin: 24px 0 4px; padding-top: 16px; border-top: 1px solid #dcdcde; font-size: 14px; }
 		.nk-p-kop:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 		.nk-p-beeld { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 12px 0; }
@@ -375,7 +473,7 @@ function nk_project_metabox( WP_Post $post ): void {
 	<div class="nk-p-rij">
 		<?php $tekst( 'dienst', 'Soort werk', 'Bijvoorbeeld "PE/NTA lassen" of "Voorman".' ); ?>
 		<?php $tekst( 'klant', 'Klant', 'Bijvoorbeeld "voedingsmiddelenindustrie, Emmen". Geen namen zonder toestemming.' ); ?>
-		<?php $tekst( 'plaats', 'Plaats of gebied', 'Bijvoorbeeld "Emmen" of "Noordzee".' ); ?>
+		<?php $tekst( 'plaats', 'Plaats of locatie', 'Bepaalt ook de plek op de kaart. Bijvoorbeeld "Emmen", "Eemshaven" of "Noordzee".' ); ?>
 		<?php $tekst( 'jaar', 'Jaar' ); ?>
 		<?php $tekst( 'duur', 'Duur of omvang', 'Bijvoorbeeld "2 weken" of "3 weken · 40 monteurs".' ); ?>
 	</div>
@@ -408,17 +506,17 @@ function nk_project_metabox( WP_Post $post ): void {
 	<?php $tekst( 'quote_bron', 'Van wie is de quote', 'Bijvoorbeeld "Technisch manager, voedingsmiddelenproducent in Emmen".' ); ?>
 
 	<h3 class="nk-p-kop">Plek op de kaart</h3>
-	<p class="description">Klik op de kaart om de plek van het project te zetten. Zonder plek komt het project niet als pin op de kaart van de homepage.</p>
+	<p class="description">De plek volgt vanzelf uit <strong>Plaats of locatie</strong> en wordt bijgewerkt bij opslaan. Klopt hij niet, klik dan op de kaart: dan geldt jouw plek.</p>
+	<p><label><input type="checkbox" name="nk_project[kaart_zelf]" value="1" <?php checked( $zelf ); ?> data-nk-kaart-zelf> Plek zelf kiezen (niet uit de plaats)</label></p>
 	<div class="nk-p-kaart" data-nk-kaart>
 		<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/home/werkgebied-kaart.svg' ); ?>" alt="Kaart van Noord-Nederland en de Noordzee" width="680" height="520">
 		<span class="nk-p-kaart__pin" data-nk-kaart-pin<?php echo is_numeric( $x ) && is_numeric( $y ) ? ' style="left:' . esc_attr( (string) $x ) . '%;top:' . esc_attr( (string) $y ) . '%"' : ' hidden'; ?>></span>
 	</div>
-	<div class="nk-p-rij">
+	<div class="nk-p-rij" data-nk-kaart-velden<?php echo $zelf ? '' : ' hidden'; ?>>
 		<p><label><strong>Van links (%)</strong><br><input type="number" step="0.1" min="0" max="100" name="nk_project[kaart_x]" value="<?php echo esc_attr( (string) $x ); ?>" data-nk-kaart-x></label></p>
 		<p><label><strong>Van boven (%)</strong><br><input type="number" step="0.1" min="0" max="100" name="nk_project[kaart_y]" value="<?php echo esc_attr( (string) $y ); ?>" data-nk-kaart-y></label></p>
 	</div>
 	<?php $tekst( 'kaart_naam', 'Naam op de kaart (optioneel)', 'Kort, bijvoorbeeld "Emmen · pompfundatie". Ingevuld: het label staat altijd naast de pin.' ); ?>
-	<p><button type="button" class="button-link" data-nk-kaart-weg>Plek wissen</button></p>
 	<?php
 }
 
@@ -475,11 +573,25 @@ add_action( 'save_post_nk_project', function ( int $id ) {
 		}
 	}
 
+	// Plek op de kaart uit de plaats (tenzij zelf gekozen).
+	if ( empty( $in['kaart_zelf'] ) && ! nk_project_plaats_bijwerken( $id ) ) {
+		set_transient( 'nk_project_melding_' . get_current_user_id(), sprintf( 'De plaats "%s" kon niet op de kaart worden gezet. Sla het project later nog eens op, probeer een andere schrijfwijze of klik zelf op de kaart.', (string) nk_project_veld( $id, 'plaats' ) ), 60 );
+	}
+
 	// Maar één uitgelicht project.
 	if ( ! empty( $in['uitgelicht'] ) ) {
 		foreach ( get_posts( [ 'post_type' => 'nk_project', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'post__not_in' => [ $id ], 'meta_key' => '_nk_uitgelicht', 'meta_value' => '1' ] ) as $ander ) {
 			delete_post_meta( $ander, '_nk_uitgelicht' );
 		}
+	}
+} );
+
+add_action( 'admin_notices', function () {
+	$sleutel = 'nk_project_melding_' . get_current_user_id();
+	$melding = get_transient( $sleutel );
+	if ( $melding ) {
+		delete_transient( $sleutel );
+		printf( '<div class="notice notice-warning is-dismissible"><p>%s</p></div>', esc_html( $melding ) );
 	}
 } );
 
@@ -521,6 +633,7 @@ add_action( 'admin_init', function () {
 		return;
 	}
 	update_option( 'nk_projecten_gevuld', '1' );
+	nk_plaatsen_voorbeelden();
 	if ( get_posts( [ 'post_type' => 'nk_project', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ] ) ) {
 		return;
 	}
@@ -539,8 +652,34 @@ add_action( 'admin_init', function () {
 		foreach ( $p as $k => $waarde ) {
 			update_post_meta( $id, '_nk_' . $k, $waarde );
 		}
+		nk_project_plaats_bijwerken( $id );
 	}
 } );
+
+// Plaatsen van de voorbeeldprojecten alvast bekend, zodat er niets opgezocht hoeft te worden.
+function nk_plaatsen_voorbeelden(): void {
+	update_option( 'nk_plaatsen', array_merge( [
+		'emmen'      => [ 52.7528, 6.9525 ],
+		'drenthe'    => [ 52.9067, 6.6368 ],
+		'noordzee'   => NK_ZEE,
+		'overijssel' => [ 52.4254, 6.4611 ],
+		'groningen'  => [ 53.2190, 6.5680 ],
+	], (array) get_option( 'nk_plaatsen', [] ) ), false );
+}
+
+// Eenmalig (na deze update): projecten zonder opgezochte plaats krijgen hun plek uit de plaats.
+add_action( 'admin_init', function () {
+	if ( get_option( 'nk_project_plek_versie' ) === '1' || ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	update_option( 'nk_project_plek_versie', '1' );
+	nk_plaatsen_voorbeelden();
+	foreach ( get_posts( [ 'post_type' => 'nk_project', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ] ) as $id ) {
+		if ( ! nk_project_veld( $id, 'kaart_zelf' ) && nk_project_veld( $id, 'lat' ) === '' ) {
+			nk_project_plaats_bijwerken( $id );
+		}
+	}
+}, 20 );
 
 function nk_project_voorbeelden(): array {
 	$tekst = fn( string ...$alineas ) => implode( "\n\n", $alineas );
@@ -549,7 +688,7 @@ function nk_project_voorbeelden(): array {
 			'titel' => 'Pompfundatie vervangen in twee dagen', 'werkgebied' => 'onshore', 'dienst' => 'Allround mechanisch werk',
 			'klant' => 'voedingsmiddelenindustrie, Emmen', 'plaats' => 'Emmen', 'jaar' => '2026', 'duur' => '2 dagen',
 			'intro' => 'Een versleten pompfundatie bij een voedingsmiddelenproducent in Emmen, vervangen en opnieuw uitgelijnd tijdens de geplande stop.',
-			'voor_na' => '1', 'uitgelicht' => '1', 'kaart_x' => '83.4', 'kaart_y' => '70.1', 'kaart_naam' => 'Emmen · pompfundatie',
+			'voor_na' => '1', 'uitgelicht' => '1', 'kaart_naam' => 'Emmen · pompfundatie',
 			'cijfers' => [ [ 'cijfer' => '2 dagen', 'label' => 'binnen de geplande stop' ], [ 'cijfer' => '0', 'label' => 'incidenten of nawerk' ], [ 'cijfer' => '0,05 mm', 'label' => 'uitlijning binnen tolerantie' ] ],
 			'quote' => '“Nick had het binnen de stop klaar, zonder gedoe. Precies wat je wilt.”', 'quote_bron' => 'Technisch manager, voedingsmiddelenproducent in Emmen',
 			'tekst' => $tekst( 'De fundatie onder een van de procespompen was zo ver aangetast dat de pomp niet meer goed uitgelijnd bleef. Vervangen kon alleen tijdens de geplande stop van twee dagen.', 'Ik heb de oude fundatie verwijderd, een nieuwe geplaatst en de pomp opnieuw uitgelijnd. Op de tweede dag draaide de lijn weer, binnen de tolerantie.' ),
@@ -558,22 +697,21 @@ function nk_project_voorbeelden(): array {
 			'titel' => 'Onderhoudsstop zuivelfabriek', 'werkgebied' => 'onshore', 'dienst' => 'Coördinator techniek',
 			'plaats' => 'Drenthe', 'jaar' => '2026', 'duur' => '3 weken · 40 monteurs',
 			'intro' => 'Drie weken onderhoudsstop met veertig monteurs: planning, veiligheid en de dagelijkse aansturing in één hand.',
-			'op_home' => '1', 'kaart_x' => '59.9', 'kaart_y' => '60.5', 'kaart_naam' => 'Zuivelfabriek, Drenthe',
+			'op_home' => '1', 'kaart_naam' => 'Zuivelfabriek, Drenthe',
 			'tekst' => $tekst( 'Tijdens de jaarlijkse stop was ik de schakel tussen de fabriek en de ploegen op de vloer. Elke ochtend de planning door, elke middag de voortgang terug.' ),
 		],
 		[
 			'titel' => 'Revisie gearbox windturbine', 'werkgebied' => 'offshore', 'dienst' => 'WTB en rotating',
 			'plaats' => 'Noordzee', 'jaar' => '2026', 'duur' => '5 dagen',
 			'intro' => 'Revisie van een gearbox op een offshore windturbine, binnen het weervenster.',
-			'op_home' => '1', 'kaart_x' => '6.9', 'kaart_y' => '29.7', 'kaart_naam' => 'Windpark Noordzee · gearbox',
+			'op_home' => '1', 'kaart_naam' => 'Windpark Noordzee · gearbox',
 			'tekst' => $tekst( 'Vijf dagen op zee voor de revisie van een gearbox. Werken binnen het weervenster vraagt een strakke voorbereiding aan wal.' ),
 		],
 		[
 			'titel' => 'Nieuw PE-leidingwerk koelwater', 'werkgebied' => 'onshore', 'dienst' => 'PE/NTA lassen',
 			'plaats' => 'Emmen', 'jaar' => '2026', 'duur' => '2 weken',
 			'intro' => 'Nieuw koelwatercircuit in PE, gelast volgens NTA 8776.',
-			'voor_na' => '1', 'op_home' => '1', 'kaart_x' => '79', 'kaart_y' => '66',
-			'tekst' => $tekst( 'Het oude stalen koelwaterleidingwerk is vervangen door PE. Alle lassen zijn vastgelegd volgens NTA 8776.' ),
+			'voor_na' => '1', 'op_home' => '1', 'tekst' => $tekst( 'Het oude stalen koelwaterleidingwerk is vervangen door PE. Alle lassen zijn vastgelegd volgens NTA 8776.' ),
 		],
 		[
 			'titel' => 'Ombouw productielijn verpakking', 'werkgebied' => 'onshore', 'dienst' => 'Voorman',
@@ -585,15 +723,15 @@ function nk_project_voorbeelden(): array {
 			'titel' => 'Vervangen lieren op platform', 'werkgebied' => 'offshore', 'dienst' => 'Allround mechanisch werk',
 			'plaats' => 'Noordzee', 'jaar' => '2025',
 			'intro' => 'Lieren op een productieplatform vervangen en in bedrijf gesteld.',
-			'voor_na' => '1', 'kaart_x' => '14.3', 'kaart_y' => '59',
-			'tekst' => $tekst( 'De oude lieren zijn gedemonteerd en vervangen door nieuwe, inclusief beproeving en oplevering.' ),
+			'voor_na' => '1', 'tekst' => $tekst( 'De oude lieren zijn gedemonteerd en vervangen door nieuwe, inclusief beproeving en oplevering.' ),
 		],
 		[
 			'titel' => 'Verplaatsing complete machinepark', 'werkgebied' => 'onshore', 'dienst' => 'Projectleiding',
 			'plaats' => 'Groningen', 'jaar' => '2025',
 			'intro' => 'Een compleet machinepark verhuisd naar een nieuwe hal, van planning tot opstart.',
-			'kaart_x' => '70.1', 'kaart_y' => '29.7', 'kaart_naam' => 'Groningen',
+			'kaart_naam' => 'Groningen',
 			'tekst' => $tekst( 'Van de eerste inventarisatie tot de opstart in de nieuwe hal: planning, transport en montage in één hand.' ),
 		],
 	];
 }
+

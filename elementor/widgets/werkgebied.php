@@ -264,21 +264,47 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		return '<span>' . esc_html( $s['link_tekst'] ) . '</span>' . nk_icoon( 'pijl', 20 );
 	}
 
-	// Westerbork op de kaart (Figma 510 x 246,5 op 680 x 520).
-	private const THUISBASIS = [ 75.0, 47.4 ];
+	// Pins op (bijna) dezelfde plek, zoals twee projecten in Emmen, een stukje uit elkaar zetten.
+	private function uit_elkaar( array $pins ): array {
+		$stappen = [ [ 2.2, 0 ], [ -2.2, 0 ], [ 0, 2.8 ], [ 0, -2.8 ], [ 2.2, 2.8 ], [ -2.2, -2.8 ], [ 2.2, -2.8 ], [ -2.2, 2.8 ] ];
+		$gezet   = [];
+		foreach ( $pins as &$pin ) {
+			foreach ( array_merge( [ [ 0, 0 ] ], $stappen ) as [ $dx, $dy ] ) {
+				$x = max( 2, min( 98, $pin['x'] + $dx ) );
+				$y = max( 2, min( 98, $pin['y'] + $dy ) );
+				$vrij = true;
+				foreach ( $gezet as [ $gx, $gy ] ) {
+					if ( abs( $gx - $x ) < 2 && abs( $gy - $y ) < 2.6 ) {
+						$vrij = false;
+						break;
+					}
+				}
+				if ( $vrij ) {
+					break;
+				}
+			}
+			$pin['x'] = $x;
+			$pin['y'] = $y;
+			$gezet[]  = [ $x, $y ];
+		}
+		unset( $pin );
+		return $pins;
+	}
 
 	// Pins en projectkaarten, uit het CMS of uit de handmatige invoer.
 	private function gegevens( array $s ): array {
 		if ( ( $s['projectbron'] ?? 'cms' ) !== 'handmatig' ) {
 			$pins = [];
 			if ( ( $s['thuisbasis'] ?? '' ) !== '' ) {
-				$pins[] = [ 'naam' => (string) $s['thuisbasis'], 'type' => 'thuisbasis', 'x' => self::THUISBASIS[0], 'y' => self::THUISBASIS[1], 'label' => true, 'kant' => 'links', 'link' => '' ];
+				[ $tx, $ty ] = nk_kaart_plek( NK_THUISBASIS[0], NK_THUISBASIS[1] );
+				$pins[] = [ 'naam' => (string) $s['thuisbasis'], 'type' => 'thuisbasis', 'x' => $tx, 'y' => $ty, 'label' => true, 'kant' => 'links', 'link' => '' ];
 			}
 			$alle   = nk_projecten();
 			$aantal = array_count_values( array_column( $alle, 'werkgebied' ) );
 			foreach ( $alle as $p ) {
 				if ( ! $p['op_kaart'] ) continue;
 				$pins[] = [
+					'id'    => $p['id'],
 					'naam'  => $p['kaart_naam'] ?: $p['titel'],
 					'type'  => $p['werkgebied'],
 					'x'     => $p['x'],
@@ -288,7 +314,18 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 					'link'  => $p['link'],
 				];
 			}
-			return [ $pins, nk_projecten( [ 'op_home' => true ] ), $aantal ];
+			$pins    = $this->uit_elkaar( $pins );
+			$plekken = array_column( array_filter( $pins, fn( $pin ) => ! empty( $pin['id'] ) ), null, 'id' );
+			$kaarten = nk_projecten( [ 'op_home' => true ] );
+			foreach ( $kaarten as &$k ) {
+				// De markering bij het scrollen valt precies op de (eventueel verschoven) pin.
+				if ( isset( $plekken[ $k['id'] ] ) ) {
+					$k['x'] = $plekken[ $k['id'] ]['x'];
+					$k['y'] = $plekken[ $k['id'] ]['y'];
+				}
+			}
+			unset( $k );
+			return [ $pins, $kaarten, $aantal ];
 		}
 
 		$pins = [];
