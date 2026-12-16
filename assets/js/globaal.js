@@ -240,7 +240,14 @@
      Formulieren: velden, fouten en uploads
      ------------------------------------------------------------------ */
 
-  var MAX_BESTAND = 10 * 1024 * 1024;
+  var MB = 1024 * 1024;
+  var MAX_BESTAND = config.maxBestand || 10 * MB;
+  var MAX_TOTAAL = config.maxTotaal || 25 * MB;
+  var MAX_AANTAL = config.maxAantal || 5;
+
+  function mb(bytes) {
+    return String(Math.round(bytes / MB * 10) / 10).replace('.', ',') + ' MB';
+  }
   var TYPES = /^(image\/(jpeg|png|gif|webp|heic|heif)|application\/pdf)$/;
 
   function veldNaam(naam) { return String(naam).replace('[]', ''); }
@@ -279,10 +286,14 @@
 
   function controleerBestanden(input) {
     var bestanden = input.files ? Array.prototype.slice.call(input.files) : [];
+    var totaal = 0;
+    if (input.multiple && bestanden.length > MAX_AANTAL) return 'Maximaal ' + MAX_AANTAL + ' bestanden. Kies er minder.';
     for (var i = 0; i < bestanden.length; i++) {
-      if (bestanden[i].size > MAX_BESTAND) return 'Dit bestand is te groot. Maximaal 10 MB.';
+      if (bestanden[i].size > MAX_BESTAND) return 'Dit bestand is te groot. Maximaal ' + mb(MAX_BESTAND) + '.';
       if (bestanden[i].type && !TYPES.test(bestanden[i].type)) return 'Alleen een foto (jpg, png, gif, webp, heic) of pdf is toegestaan.';
+      totaal += bestanden[i].size;
     }
+    if (totaal > MAX_TOTAAL) return 'De bestanden zijn samen te groot. Maximaal ' + mb(MAX_TOTAAL) + ' in totaal.';
     return '';
   }
 

@@ -6,6 +6,8 @@
  * - Verwerking: admin-post.php (zonder JavaScript, redirect terug met melding) en
  *   admin-ajax.php (fetch, JSON-antwoord). Beide met action "nk_formulier".
  * - Opslag als post type nk_aanvraag (niet publiek, wel in het beheer) en e-mail naar nk_optie('email').
+ * - Bijlagen staan in een afgeschermde map (uploads/nk-aanvragen) met willekeurige namen,
+ *   buiten de mediabibliotheek. Openen kan alleen ingelogd, via admin-post.php?action=nk_bijlage.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -74,6 +76,8 @@ function nk_formulier_melding( string $formulier_id ): array {
 		if ( $token !== '' ) {
 			$opgeslagen = get_transient( 'nk_melding_' . $token );
 			$melding    = is_array( $opgeslagen ) ? $opgeslagen : [];
+			// Eén keer tonen: de link met het token geeft daarna niets meer prijs.
+			delete_transient( 'nk_melding_' . $token );
 		}
 	}
 	return ( $melding['formulier_id'] ?? '' ) === $formulier_id ? $melding : [];
@@ -97,6 +101,16 @@ function nk_veld_attrs( string $id, array $fouten, string $naam ): string {
 		$attrs .= ' aria-invalid="true"';
 	}
 	return $attrs;
+}
+
+// Adres waar het formulier naartoe gaat. Action, formulier en id staan in de query,
+// zodat ze er ook zijn als PHP de body weggooit (groter dan post_max_size).
+function nk_formulier_actie_url( string $formulier, string $formulier_id ): string {
+	return add_query_arg( [
+		'action'          => 'nk_formulier',
+		'nk_formulier'    => $formulier,
+		'nk_formulier_id' => $formulier_id,
+	], admin_url( 'admin-post.php' ) );
 }
 
 // Verborgen velden die elk formulier nodig heeft.
@@ -166,7 +180,7 @@ function nk_aanvraag_formulier( array $opties = [] ): string {
 
 	ob_start();
 	?>
-	<form class="nk-aanvraag nk-aanvraag--<?php echo esc_attr( $context ); ?><?php echo $klaar ? ' is-verstuurd' : ''; ?>" id="<?php echo esc_attr( $id ); ?>" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data" novalidate data-nk-formulier="aanvraag" data-nk-stappen>
+	<form class="nk-aanvraag nk-aanvraag--<?php echo esc_attr( $context ); ?><?php echo $klaar ? ' is-verstuurd' : ''; ?>" id="<?php echo esc_attr( $id ); ?>" action="<?php echo esc_url( nk_formulier_actie_url( 'aanvraag', $id ) ); ?>" method="post" enctype="multipart/form-data" novalidate data-nk-formulier="aanvraag" data-nk-stappen>
 		<?php echo nk_formulier_verborgen( 'aanvraag', $id ); ?>
 
 		<div class="nk-aanvraag__voortgang">
@@ -400,12 +414,14 @@ function nk_aanvraag_metabox( WP_Post $post ): void {
 		}
 		printf( '<tr><th style="width:200px">%s</th><td>%s</td></tr>', esc_html( $label ), nl2br( esc_html( (string) $waarde ) ) );
 	}
-	foreach ( array_filter( array_map( 'intval', $bijlagen ) ) as $bijlage ) {
-		$url = wp_get_attachment_url( $bijlage );
-		if ( ! $url ) {
+	foreach ( $bijlagen as $i => $bijlage ) {
+		if ( ! is_array( $bijlage ) || empty( $bijlage['bestand'] ) ) {
 			continue;
 		}
-		$voorbeeld = wp_attachment_is_image( $bijlage ) ? wp_get_attachment_image( $bijlage, 'medium' ) : esc_html( basename( $url ) );
+		$url       = nk_bijlage_url( $post->ID, (int) $i );
+		$voorbeeld = str_starts_with( (string) ( $bijlage['type'] ?? '' ), 'image/' ) && $bijlage['type'] !== 'image/heic'
+			? sprintf( '<img src="%s" alt="" style="display:block;max-width:300px;height:auto;margin-bottom:4px">%s', esc_url( $url ), esc_html( $bijlage['naam'] ) )
+			: esc_html( $bijlage['naam'] );
 		printf( '<tr><th>Bijlage</th><td><a href="%s" target="_blank" rel="noopener">%s</a></td></tr>', esc_url( $url ), $voorbeeld );
 	}
 	echo '</tbody></table>';
@@ -432,7 +448,114 @@ function nk_upload_mimes(): array {
 	];
 }
 
-const NK_UPLOAD_MAX = 10 * MB_IN_BYTES;
+/**
+ * Grenzen voor uploads: per bestand, samen en aantal (contactformulier).
+ * Houdt rekening met de PHP-instellingen van de server.
+ */
+function nk_upload_limieten(): array {
+	$ini_bestand = wp_convert_hr_to_bytes( (string) ini_get( 'upload_max_filesize' ) );
+	$ini_post    = wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) );
+	$bestand     = 10 * MB_IN_BYTES;
+	$totaal      = 25 * MB_IN_BYTES;
+	if ( $ini_bestand > 0 ) {
+		$bestand = min( $bestand, $ini_bestand );
+	}
+	if ( $ini_post > 0 ) {
+		// Ruimte laten voor de tekstvelden.
+		$totaal = min( $totaal, max( MB_IN_BYTES, $ini_post - 512 * KB_IN_BYTES ) );
+	}
+	return [ 'bestand' => $bestand, 'totaal' => $totaal, 'aantal' => 5 ];
+}
+
+function nk_mb( int $bytes ): string {
+	return rtrim( rtrim( number_format( $bytes / MB_IN_BYTES, 1, ',', '' ), '0' ), ',' ) . ' MB';
+}
+
+// Afgeschermde map voor bijlagen. Maakt de map en de afscherming aan als dat nodig is.
+function nk_bijlagen_map(): string {
+	$uploads = wp_upload_dir( null, false );
+	$map     = trailingslashit( $uploads['basedir'] ) . 'nk-aanvragen';
+	if ( ! is_dir( $map ) ) {
+		wp_mkdir_p( $map );
+	}
+	if ( ! file_exists( $map . '/.htaccess' ) ) {
+		file_put_contents( $map . '/.htaccess', "# Bijlagen van aanvragen: niet rechtstreeks op te vragen.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tDeny from all\n</IfModule>\n" );
+	}
+	if ( ! file_exists( $map . '/index.php' ) ) {
+		file_put_contents( $map . '/index.php', "<?php\n// Stilte.\n" );
+	}
+	return $map;
+}
+
+/**
+ * Bewaar een (al gecontroleerd) geüpload bestand in de afgeschermde map, onder een
+ * willekeurige naam. Geeft de gegevens voor _nk_bijlagen of een WP_Error.
+ */
+function nk_bewaar_bijlage( array $bestand ) {
+	$check = wp_check_filetype_and_ext( $bestand['tmp_name'], $bestand['name'], nk_upload_mimes() );
+	$ext   = $check['ext'] ?: strtolower( pathinfo( $bestand['name'], PATHINFO_EXTENSION ) );
+	if ( ! $ext || ! is_uploaded_file( $bestand['tmp_name'] ) ) {
+		return new WP_Error( 'nk_bijlage', 'Geen geldig bestand.' );
+	}
+	$naam = strtolower( wp_generate_password( 32, false, false ) ) . '.' . $ext;
+	$pad  = nk_bijlagen_map() . '/' . $naam;
+	if ( ! @move_uploaded_file( $bestand['tmp_name'], $pad ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		return new WP_Error( 'nk_bijlage', 'Opslaan lukte niet.' );
+	}
+	@chmod( $pad, 0640 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	return [
+		'bestand' => $naam,
+		'naam'    => sanitize_file_name( $bestand['name'] ),
+		'type'    => $check['type'] ?: 'application/octet-stream',
+		'grootte' => (int) $bestand['size'],
+	];
+}
+
+function nk_bijlage_pad( array $bijlage ): string {
+	$naam = basename( (string) ( $bijlage['bestand'] ?? '' ) );
+	return $naam === '' ? '' : nk_bijlagen_map() . '/' . $naam;
+}
+
+// Link naar een bijlage; werkt alleen voor ingelogde gebruikers die de aanvraag mogen zien.
+function nk_bijlage_url( int $post_id, int $index ): string {
+	return add_query_arg( [ 'action' => 'nk_bijlage', 'post' => $post_id, 'i' => $index ], admin_url( 'admin-post.php' ) );
+}
+
+add_action( 'admin_post_nk_bijlage', function () {
+	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+	$index   = isset( $_GET['i'] ) ? absint( $_GET['i'] ) : 0;
+	if ( ! $post_id || get_post_type( $post_id ) !== 'nk_aanvraag' || ! current_user_can( 'edit_post', $post_id ) ) {
+		wp_die( 'Geen toegang.', 403 );
+	}
+	$bijlagen = (array) get_post_meta( $post_id, '_nk_bijlagen', true );
+	$bijlage  = $bijlagen[ $index ] ?? null;
+	$pad      = is_array( $bijlage ) ? nk_bijlage_pad( $bijlage ) : '';
+	if ( $pad === '' || ! is_file( $pad ) ) {
+		wp_die( 'Bijlage niet gevonden.', 404 );
+	}
+	$type   = in_array( $bijlage['type'], nk_upload_mimes(), true ) ? $bijlage['type'] : 'application/octet-stream';
+	$inline = in_array( $type, [ 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf' ], true );
+	nocache_headers();
+	header( 'Content-Type: ' . $type );
+	header( 'Content-Length: ' . filesize( $pad ) );
+	header( 'X-Content-Type-Options: nosniff' );
+	header( sprintf( 'Content-Disposition: %s; filename="%s"', $inline ? 'inline' : 'attachment', str_replace( '"', '', $bijlage['naam'] ) ) );
+	readfile( $pad );
+	exit;
+} );
+
+// Aanvraag definitief verwijderd: bijlagen mee weg.
+add_action( 'before_delete_post', function ( int $post_id ) {
+	if ( get_post_type( $post_id ) !== 'nk_aanvraag' ) {
+		return;
+	}
+	foreach ( (array) get_post_meta( $post_id, '_nk_bijlagen', true ) as $bijlage ) {
+		$pad = is_array( $bijlage ) ? nk_bijlage_pad( $bijlage ) : '';
+		if ( $pad !== '' && is_file( $pad ) ) {
+			wp_delete_file( $pad );
+		}
+	}
+} );
 
 /**
  * Losse bestanden uit $_FILES[$veld], ook bij name="veld[]" (meerdere bestanden).
@@ -464,13 +587,14 @@ function nk_upload_bestanden( string $veld ): array {
 
 // Controle van één bestand. Geeft een foutmelding of een lege string.
 function nk_upload_controle( array $bestand ): string {
+	$max = nk_upload_limieten()['bestand'];
 	if ( (int) $bestand['error'] !== UPLOAD_ERR_OK ) {
 		return in_array( (int) $bestand['error'], [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true )
-			? 'Dit bestand is te groot. Maximaal 10 MB.'
+			? 'Dit bestand is te groot. Maximaal ' . nk_mb( $max ) . '.'
 			: 'Het uploaden lukte niet. Probeer het opnieuw.';
 	}
-	if ( (int) $bestand['size'] > NK_UPLOAD_MAX ) {
-		return 'Dit bestand is te groot. Maximaal 10 MB.';
+	if ( (int) $bestand['size'] > $max ) {
+		return 'Dit bestand is te groot. Maximaal ' . nk_mb( $max ) . '.';
 	}
 	$check = wp_check_filetype_and_ext( $bestand['tmp_name'], $bestand['name'], nk_upload_mimes() );
 	if ( empty( $check['type'] ) || ! in_array( $check['type'], nk_upload_mimes(), true ) ) {
@@ -510,8 +634,12 @@ function nk_reactie_moment(): string {
 
 function nk_verwerk_formulier(): void {
 	$ajax         = wp_doing_ajax();
-	$formulier    = nk_veld( 'nk_formulier' ) === 'contact' ? 'contact' : 'aanvraag';
-	$formulier_id = sanitize_html_class( nk_veld( 'nk_formulier_id' ) );
+	$uit_query    = function ( string $naam ): string {
+		return isset( $_REQUEST[ $naam ] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST[ $naam ] ) ) : '';
+	};
+	$formulier    = $uit_query( 'nk_formulier' ) === 'contact' ? 'contact' : 'aanvraag';
+	$formulier_id = sanitize_html_class( $uit_query( 'nk_formulier_id' ) );
+	$limieten     = nk_upload_limieten();
 	$terug        = wp_get_referer() ?: home_url( '/' );
 
 	$antwoord = function ( bool $gelukt, array $data ) use ( $ajax, $formulier_id, $terug ) {
@@ -529,8 +657,17 @@ function nk_verwerk_formulier(): void {
 		exit;
 	};
 
-	// Nonce.
-	if ( ! isset( $_POST['nk_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['nk_nonce'] ) ), 'nk_formulier' ) ) {
+	// Groter dan post_max_size: PHP heeft de hele body weggegooid.
+	if ( empty( $_POST ) && (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 ) {
+		$antwoord( false, [ 'fouten' => [
+			$formulier === 'contact' ? 'fotos' : 'foto' => 'De bestanden zijn samen te groot. Maximaal ' . nk_mb( $limieten['totaal'] ) . ' in totaal.',
+		] ] );
+	}
+
+	// Nonce alleen voor ingelogde gebruikers. Voor bezoekers zou een pagina uit de cache
+	// een verlopen nonce bevatten en elke aanvraag weigeren; daar beschermen honeypot,
+	// invultijd en de limiet per IP.
+	if ( is_user_logged_in() && ( ! isset( $_POST['nk_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['nk_nonce'] ) ), 'nk_formulier' ) ) ) {
 		$antwoord( false, [ 'fouten' => [ 'algemeen' => 'Je sessie is verlopen. Ververs de pagina en probeer het opnieuw.' ] ] );
 	}
 
@@ -588,8 +725,9 @@ function nk_verwerk_formulier(): void {
 		} elseif ( $waarden['contactvia'] === 'E-mail' && $waarden['email'] === '' ) {
 			$fouten['email'] = 'Vul je e-mailadres in als je contact via e-mail wilt.';
 		}
-		$uploads = array_slice( nk_upload_bestanden( 'foto' ), 0, 1 );
+		$uploads     = nk_upload_bestanden( 'foto' );
 		$upload_veld = 'foto';
+		$max_aantal  = 1;
 	} else {
 		$waarden = [
 			'naam'      => nk_veld( 'naam' ),
@@ -616,15 +754,22 @@ function nk_verwerk_formulier(): void {
 		if ( $waarden['vraag'] === '' ) {
 			$fouten['vraag'] = 'Vertel kort wat er speelt.';
 		}
-		$uploads     = array_slice( nk_upload_bestanden( 'fotos' ), 0, 5 );
+		$uploads     = nk_upload_bestanden( 'fotos' );
 		$upload_veld = 'fotos';
+		$max_aantal  = $limieten['aantal'];
 	}
 
-	foreach ( $uploads as $bestand ) {
-		$melding = nk_upload_controle( $bestand );
-		if ( $melding !== '' ) {
-			$fouten[ $upload_veld ] = $melding;
-			break;
+	if ( count( $uploads ) > $max_aantal ) {
+		$fouten[ $upload_veld ] = $max_aantal === 1 ? 'Kies één bestand.' : 'Maximaal ' . $max_aantal . ' bestanden. Kies er minder.';
+	} elseif ( array_sum( array_map( 'intval', array_column( $uploads, 'size' ) ) ) > $limieten['totaal'] ) {
+		$fouten[ $upload_veld ] = 'De bestanden zijn samen te groot. Maximaal ' . nk_mb( $limieten['totaal'] ) . ' in totaal.';
+	} else {
+		foreach ( $uploads as $bestand ) {
+			$melding = nk_upload_controle( $bestand );
+			if ( $melding !== '' ) {
+				$fouten[ $upload_veld ] = $melding;
+				break;
+			}
 		}
 	}
 
@@ -676,27 +821,23 @@ function nk_verwerk_formulier(): void {
 	update_post_meta( $post_id, '_nk_naam', $waarden['naam'] );
 	update_post_meta( $post_id, '_nk_telefoon', $waarden['telefoon'] );
 	update_post_meta( $post_id, '_nk_email', $waarden['email'] );
-	update_post_meta( $post_id, '_nk_velden', $velden );
-
-	// Bestanden in de mediabibliotheek, gekoppeld aan de aanvraag.
+	// Bestanden in de afgeschermde map. Mislukt er een, dan staat dat bij de aanvraag
+	// en in de mail, zodat de contactpersoon erom kan vragen.
 	$bijlagen = [];
-	if ( $uploads ) {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$origineel = $_FILES;
-		foreach ( $uploads as $i => $bestand ) {
-			$sleutel            = 'nk_upload_' . $i;
-			$_FILES[ $sleutel ] = $bestand;
-			$bijlage            = media_handle_upload( $sleutel, $post_id, [], [
-				'test_form' => false,
-				'mimes'     => nk_upload_mimes(),
-			] );
-			if ( ! is_wp_error( $bijlage ) ) {
-				$bijlagen[] = (int) $bijlage;
-			}
+	$mislukt  = [];
+	foreach ( $uploads as $bestand ) {
+		$bijlage = nk_bewaar_bijlage( $bestand );
+		if ( is_wp_error( $bijlage ) ) {
+			$mislukt[] = sanitize_file_name( $bestand['name'] );
+		} else {
+			$bijlagen[] = $bijlage;
 		}
-		$_FILES = $origineel;
+	}
+	if ( $mislukt ) {
+		$velden['Let op'] = 'Niet opgeslagen bijlage(n): ' . implode( ', ', $mislukt ) . '. Vraag de klant om ze opnieuw te sturen.';
+	}
+	update_post_meta( $post_id, '_nk_velden', $velden );
+	if ( $bijlagen ) {
 		update_post_meta( $post_id, '_nk_bijlagen', $bijlagen );
 	}
 
@@ -707,8 +848,16 @@ function nk_verwerk_formulier(): void {
 			$regels[] = $label . ': ' . $waarde;
 		}
 	}
-	foreach ( $bijlagen as $bijlage ) {
-		$regels[] = 'Bijlage: ' . wp_get_attachment_url( $bijlage );
+	// Bijlagen meesturen tot 15 MB samen; grotere alleen via het beheer (inloggen nodig).
+	$bestanden = [];
+	if ( $bijlagen ) {
+		$samen = array_sum( array_column( $bijlagen, 'grootte' ) );
+		if ( $samen <= 15 * MB_IN_BYTES ) {
+			$bestanden = array_filter( array_map( 'nk_bijlage_pad', $bijlagen ), 'is_file' );
+			$regels[]  = 'Bijlagen: ' . count( $bijlagen ) . ' (meegestuurd)';
+		} else {
+			$regels[] = 'Bijlagen: ' . count( $bijlagen ) . ' (te groot voor de mail, bekijk ze in het beheer)';
+		}
 	}
 	$regels[] = '';
 	$regels[] = 'Bekijk in het beheer: ' . admin_url( 'post.php?post=' . $post_id . '&action=edit' );
@@ -720,7 +869,6 @@ function nk_verwerk_formulier(): void {
 	if ( $waarden['email'] !== '' ) {
 		$headers[] = 'Reply-To: ' . str_replace( [ "\r", "\n", '<', '>' ], '', $waarden['naam'] ?: $waarden['email'] ) . ' <' . $waarden['email'] . '>';
 	}
-	$bestanden = array_filter( array_map( 'get_attached_file', $bijlagen ) );
 	wp_mail( nk_optie( 'email' ), $onderwerp, implode( "\n", $regels ), $headers, $bestanden );
 
 	set_transient( $ip_sleutel, $teller + 1, 15 * MINUTE_IN_SECONDS );

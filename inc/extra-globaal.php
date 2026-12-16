@@ -93,8 +93,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'nk-globaal', $uri . '/assets/css/globaal.css', [ 'nk-layout' ], nk_asset_versie( '/assets/css/globaal.css' ) );
 	wp_enqueue_script( 'nk-globaal', $uri . '/assets/js/globaal.js', [], nk_asset_versie( '/assets/js/globaal.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
 	wp_localize_script( 'nk-globaal', 'nkGlobaal', [
-		'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-		'fout'    => 'Versturen lukte niet. Probeer het opnieuw of bel ' . nk_optie( 'telefoon' ) . '.',
+		// action in de query: blijft staan als de body te groot is voor PHP.
+		'ajaxUrl'    => add_query_arg( 'action', 'nk_formulier', admin_url( 'admin-ajax.php' ) ),
+		'maxBestand' => function_exists( 'nk_upload_limieten' ) ? nk_upload_limieten()['bestand'] : 10 * MB_IN_BYTES,
+		'maxTotaal'  => function_exists( 'nk_upload_limieten' ) ? nk_upload_limieten()['totaal'] : 25 * MB_IN_BYTES,
+		'maxAantal'  => function_exists( 'nk_upload_limieten' ) ? nk_upload_limieten()['aantal'] : 5,
+		'fout'       => 'Versturen lukte niet. Probeer het opnieuw of bel ' . nk_optie( 'telefoon' ) . '.',
 	] );
 } );
 

@@ -22,7 +22,7 @@ class NK_Widget_Contactformulier extends \Elementor\Widget_Base {
 		$this->add_control( 'titel', [ 'label' => 'Titel', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Stuur een bericht', 'label_block' => true ] );
 		$this->add_control( 'intro', [ 'label' => 'Intro', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'Vertel kort wat er speelt. Ik reageer dezelfde werkdag.', 'rows' => 2 ] );
 		$this->add_control( 'upload_titel', [ 'label' => 'Upload: titel', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Foto’s toevoegen (optioneel)', 'label_block' => true ] );
-		$this->add_control( 'upload_tekst', [ 'label' => 'Upload: uitleg', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Een foto van de machine of situatie helpt. JPG of PNG, max. 10 MB.', 'label_block' => true ] );
+		$this->add_control( 'upload_tekst', [ 'label' => 'Upload: uitleg', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Een foto van de machine of situatie helpt. Tot 5 bestanden, max. 10 MB per stuk.', 'label_block' => true ] );
 		$this->add_control( 'knoptekst', [ 'label' => 'Knoptekst', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Verstuur bericht' ] );
 		$this->add_control( 'privacy', [ 'label' => 'Tekst naast de knop', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Je gegevens gebruik ik alleen om contact met je op te nemen.', 'label_block' => true ] );
 		$this->add_control( 'bevestiging', [ 'label' => 'Bevestiging na verzenden', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Bedankt, ik bel of mail je vandaag nog.', 'label_block' => true ] );
@@ -74,7 +74,7 @@ class NK_Widget_Contactformulier extends \Elementor\Widget_Base {
 		};
 		?>
 		<div class="nk-contactblok">
-			<form class="nk-contactformulier<?php echo $klaar ? ' is-verstuurd' : ''; ?>" id="<?php echo esc_attr( $id ); ?>" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data" novalidate data-nk-formulier="contact">
+			<form class="nk-contactformulier<?php echo $klaar ? ' is-verstuurd' : ''; ?>" id="<?php echo esc_attr( $id ); ?>" action="<?php echo esc_url( nk_formulier_actie_url( 'contact', $id ) ); ?>" method="post" enctype="multipart/form-data" novalidate data-nk-formulier="contact">
 				<?php echo nk_formulier_verborgen( 'contact', $id ); ?>
 
 				<div class="nk-contactformulier__velden">
