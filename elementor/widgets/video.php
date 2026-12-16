@@ -99,26 +99,10 @@ class NK_Widget_Video extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 	}
 
-	// Embed-URL voor YouTube of Vimeo, met autoplay (de bezoeker klikte zelf op afspelen).
-	private function embed_url( string $url ): string {
-		$url = trim( $url );
-		if ( $url === '' ) {
-			return '';
-		}
-		if ( preg_match( '~(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})~', $url, $m ) ) {
-			return 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0&modestbranding=1&cc_load_policy=1';
-		}
-		if ( preg_match( '~vimeo\.com/(?:video/)?(\d+)(?:/([A-Za-z0-9]+))?~', $url, $m ) ) {
-			$h = ! empty( $m[2] ) ? '&h=' . $m[2] : '';
-			return 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1&dnt=1' . $h;
-		}
-		return '';
-	}
-
 	protected function render(): void {
 		$s       = $this->get_settings_for_display();
 		$donker  = ( $s['stijl'] ?? 'antraciet' ) !== 'licht';
-		$embed   = ( $s['bron'] ?? 'url' ) === 'url' ? $this->embed_url( (string) ( $s['video_url'] ?? '' ) ) : '';
+		$embed   = ( $s['bron'] ?? 'url' ) === 'url' ? nk_video_embed_url( (string) ( $s['video_url'] ?? '' ) ) : '';
 		$bestand = ( $s['bron'] ?? '' ) === 'bestand' ? (string) ( $s['video_bestand']['url'] ?? '' ) : '';
 		$heeft   = $embed !== '' || $bestand !== '';
 		$id      = 'nk-video-' . $this->get_id();

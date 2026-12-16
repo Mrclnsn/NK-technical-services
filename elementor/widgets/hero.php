@@ -44,7 +44,7 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 		$this->add_control( 'status', [
 			'label'   => 'Beschikbaarheid',
 			'type'    => $cm::SELECT,
-			'default' => 'beschikbaar',
+			'default' => 'uit', // Op verzoek van de klant standaard niet tonen.
 			'options' => [
 				'beschikbaar' => 'Beschikbaar (groen)',
 				'beperkt'     => 'Beperkt (oranje)',
@@ -150,11 +150,12 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 
 		// Videoknop
 		$this->start_controls_section( 'sectie_film', [
-			'label' => 'Videoknop',
+			'label' => 'Video',
 			'tab'   => $cm::TAB_CONTENT,
 		] );
 		$this->add_control( 'film_tonen', [
-			'label'        => 'Videoknop tonen',
+			'label'        => 'Video tonen',
+			'description'  => 'Vult de rechterkant van de hero, speelt herhalend en start vanzelf zonder geluid.',
 			'type'         => $cm::SWITCHER,
 			'default'      => 'yes',
 			'return_value' => 'yes',
@@ -171,18 +172,57 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 			'default'   => 'Video · 0:45 · met ondertiteling',
 			'condition' => [ 'film_tonen' => 'yes' ],
 		] );
+		$this->add_control( 'film_bron', [
+			'label'     => 'Bron',
+			'type'      => $cm::SELECT,
+			'default'   => 'bestand',
+			'options'   => [
+				'url'     => 'YouTube of Vimeo',
+				'bestand' => 'Videobestand (mediabibliotheek)',
+			],
+			'condition' => [ 'film_tonen' => 'yes' ],
+		] );
+		$this->add_control( 'film_link', [
+			'label'       => 'YouTube- of Vimeo-link',
+			'type'        => $cm::TEXT,
+			'label_block' => true,
+			'default'     => '',
+			'placeholder' => 'https://www.youtube.com/watch?v=...',
+			'description' => 'Ondertitels zet je aan in YouTube of Vimeo zelf.',
+			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'url' ],
+		] );
 		$this->add_control( 'film', [
 			'label'       => 'Video (met geluid)',
 			'type'        => $cm::MEDIA,
 			'media_types' => [ 'video' ],
-			'condition'   => [ 'film_tonen' => 'yes' ],
+			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
 		] );
 		$this->add_control( 'film_ondertitels', [
 			'label'       => 'Ondertitels (.vtt)',
 			'type'        => $cm::URL,
 			'options'     => false,
 			'description' => 'Link naar een WebVTT-bestand met Nederlandse ondertitels.',
-			'condition'   => [ 'film_tonen' => 'yes' ],
+			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
+		] );
+		$this->end_controls_section();
+
+		// Scrollhint onderaan de hero
+		$this->start_controls_section( 'sectie_scroll', [
+			'label' => 'Scrollhint',
+			'tab'   => $cm::TAB_CONTENT,
+		] );
+		$this->add_control( 'scroll_tonen', [
+			'label'        => 'Scrollhint tonen',
+			'description'  => 'Knop onderaan de hero die uitnodigt om verder te scrollen. Niet op mobiel.',
+			'type'         => $cm::SWITCHER,
+			'default'      => 'yes',
+			'return_value' => 'yes',
+		] );
+		$this->add_control( 'scroll_tekst', [
+			'label'     => 'Tekst',
+			'type'      => $cm::TEXT,
+			'default'   => 'Scroll verder',
+			'condition' => [ 'scroll_tonen' => 'yes' ],
 		] );
 		$this->end_controls_section();
 	}
@@ -223,8 +263,9 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 		if ( str_contains( $poster, 'placeholder.png' ) ) {
 			$poster = '';
 		}
-		$film_url  = (string) ( $s['film']['url'] ?? '' );
-		$dialog_id = 'nk-hero-film-' . $this->get_id();
+		$film_link = ( $s['film_bron'] ?? 'bestand' ) === 'url';
+		$film_url  = $film_link ? '' : (string) ( $s['film']['url'] ?? '' );
+		$film_emb  = $film_link ? nk_video_embed_url( (string) ( $s['film_link'] ?? '' ) ) : '';
 		?>
 		<section class="nk-hero nk-volle-breedte">
 			<div class="nk-hero__beeld" aria-hidden="true">
@@ -280,15 +321,55 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 				</div>
 
 				<?php if ( $s['film_tonen'] === 'yes' ) : ?>
-					<button type="button" class="nk-hero__filmknop" data-nk-film="<?php echo esc_attr( $dialog_id ); ?>" aria-haspopup="dialog">
-						<span class="nk-hero__play" aria-hidden="true"><?php echo nk_icoon( 'play', 24 ); ?></span>
-						<span class="nk-hero__filmtekst">
-							<span class="nk-hero__filmtitel"><?php echo esc_html( $s['film_titel'] ); ?></span>
-							<?php if ( $s['film_meta'] !== '' ) : ?>
-								<span class="nk-hero__filmmeta"><?php echo esc_html( $s['film_meta'] ); ?></span>
+					<?php
+					// Titel plus de speelduur uit de onderregel, zoals "Een dag met Nick, offshore · 0:45".
+					$duur       = preg_match( '/\d+:\d{2}/', (string) $s['film_meta'], $m ) ? ' · ' . $m[0] : '';
+					$film_titel = (string) $s['film_titel'] . $duur;
+					?>
+					<figure class="nk-hero__film" data-nk-film>
+						<div class="nk-hero__filmbeeld">
+							<?php if ( $film_emb ) : ?>
+								<?php // hero.js zet de bron: zonder bediening, herhalend, vanzelf zonder geluid (niet bij "minder beweging"). ?>
+								<iframe data-src="<?php echo esc_url( $film_emb ); ?>" title="<?php echo esc_attr( $film_titel ?: 'Video' ); ?>"
+									allow="autoplay; fullscreen; picture-in-picture; encrypted-media" tabindex="-1"></iframe>
+							<?php elseif ( $film_url ) : ?>
+								<video muted loop playsinline preload="metadata" <?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
+									<source src="<?php echo esc_url( $film_url ); ?>">
+									<?php if ( ! empty( $s['film_ondertitels']['url'] ) ) : ?>
+										<track kind="subtitles" srclang="nl" label="Nederlands" default src="<?php echo esc_url( $s['film_ondertitels']['url'] ); ?>">
+									<?php endif; ?>
+								</video>
+							<?php else : ?>
+								<div class="nk-hero__filmleeg">
+									<span class="nk-hero__play" aria-hidden="true"><?php echo nk_icoon( 'play', 24 ); ?></span>
+									<p>Nog geen video gekozen</p>
+								</div>
 							<?php endif; ?>
-						</span>
-					</button>
+						</div>
+						<?php if ( $film_emb || $film_url ) : ?>
+							<?php // Klik op het beeld zet het geluid aan of uit; de knoppen doen hetzelfde voor toetsenbord en schermlezer. ?>
+							<div class="nk-hero__filmlaag" data-nk-film-laag aria-hidden="true"></div>
+							<div class="nk-hero__filmbediening">
+								<button type="button" class="nk-hero__geluid" data-nk-geluid aria-pressed="false">
+									<?php echo nk_icoon( 'geluid', 20 ); // phpcs:ignore ?><span data-nk-geluid-tekst>Geluid aan</span>
+								</button>
+								<button type="button" class="nk-hero__filmpauze" data-nk-film-pauze aria-pressed="false">
+									<span class="nk-sr-only">Video pauzeren</span>
+									<span class="nk-hero__pauze-icoon" aria-hidden="true"></span>
+								</button>
+							</div>
+						<?php endif; ?>
+						<?php if ( $s['film_titel'] !== '' || $s['film_meta'] !== '' ) : ?>
+							<figcaption class="nk-hero__filmtekst">
+								<?php if ( $s['film_titel'] !== '' ) : ?>
+									<span class="nk-hero__filmtitel"><?php echo esc_html( $s['film_titel'] ); ?></span>
+								<?php endif; ?>
+								<?php if ( $s['film_meta'] !== '' ) : ?>
+									<span class="nk-hero__filmmeta"><?php echo esc_html( $s['film_meta'] ); ?></span>
+								<?php endif; ?>
+							</figcaption>
+						<?php endif; ?>
+					</figure>
 				<?php endif; ?>
 			</div>
 
@@ -299,36 +380,15 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 				</button>
 			<?php endif; ?>
 
-			<?php if ( $s['film_tonen'] === 'yes' ) : ?>
-				<dialog class="nk-hero__dialog" id="<?php echo esc_attr( $dialog_id ); ?>" aria-labelledby="<?php echo esc_attr( $dialog_id ); ?>-titel">
-					<div class="nk-hero__dialogkop">
-						<p class="nk-hero__dialogtitel" id="<?php echo esc_attr( $dialog_id ); ?>-titel">
-							<?php
-							// Titel plus de speelduur uit de onderregel, zoals "Een dag met Nick, offshore · 0:45".
-							$duur = preg_match( '/\d+:\d{2}/', (string) $s['film_meta'], $m ) ? ' · ' . $m[0] : '';
-							echo esc_html( $s['film_titel'] . $duur );
-							?>
-						</p>
-						<button type="button" class="nk-hero__sluit" data-nk-sluit>
-							<span class="nk-sr-only">Sluiten</span><?php echo nk_icoon( 'sluiten', 24 ); ?>
-						</button>
-					</div>
-					<div class="nk-hero__dialogbeeld">
-						<?php if ( $film_url ) : ?>
-							<video controls playsinline preload="none" <?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
-								<source src="<?php echo esc_url( $film_url ); ?>">
-								<?php if ( ! empty( $s['film_ondertitels']['url'] ) ) : ?>
-									<track kind="subtitles" srclang="nl" label="Nederlands" default src="<?php echo esc_url( $s['film_ondertitels']['url'] ); ?>">
-								<?php endif; ?>
-							</video>
-						<?php else : ?>
-							<div class="nk-hero__dialogleeg">
-								<span class="nk-hero__dialogplay" aria-hidden="true"><?php echo nk_icoon( 'play', 24 ); ?></span>
-								<p>Video: <?php echo esc_html( lcfirst( $s['film_titel'] ) ); ?> (met ondertiteling)</p>
-							</div>
-						<?php endif; ?>
-					</div>
-				</dialog>
+
+			<?php if ( ( $s['scroll_tonen'] ?? 'yes' ) === 'yes' && ( $s['scroll_tekst'] ?? '' ) !== '' ) : ?>
+				<?php // Rail van 0px hoog als laatste kind: plakt aan de onderkant van het scherm zolang de hero daar nog doorloopt. ?>
+				<div class="nk-hero__scrollrail">
+					<button type="button" class="nk-hero__scroll" data-nk-hero-scroll>
+						<span class="nk-hero__scroll-label"><?php echo esc_html( $s['scroll_tekst'] ); ?></span>
+						<span class="nk-hero__scroll-blok" aria-hidden="true"><?php echo nk_icoon( 'chevron-omlaag', 24 ); // phpcs:ignore ?></span>
+					</button>
+				</div>
 			<?php endif; ?>
 		</section>
 		<?php
