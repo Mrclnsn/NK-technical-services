@@ -81,6 +81,7 @@
   background: var(--nk-staal-licht);
   user-select: none;
 }
+/* Verhouding komt uit de foto's zelf (inline style); de schuif vult de kolom. */
 .nk-voorna__na,
 .nk-voorna__voor {
   position: absolute;
