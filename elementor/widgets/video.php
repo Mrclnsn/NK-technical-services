@@ -82,7 +82,7 @@ class NK_Widget_Video extends \Elementor\Widget_Base {
 			'label'       => 'Voorbeeldbeeld',
 			'type'        => \Elementor\Controls_Manager::MEDIA,
 			'default'     => [ 'url' => '' ],
-			'description' => 'Zonder beeld toont de widget een donker vlak met de omschrijving.',
+			'description' => 'Zonder beeld toont de widget een donker vlak met de afspeelknop.',
 		] );
 		$this->add_control( 'bijschrift', [
 			'label'       => 'Omschrijving onder de afspeelknop',
@@ -123,7 +123,7 @@ class NK_Widget_Video extends \Elementor\Widget_Base {
 					echo nk_beeld( $poster, 'full', 'nk-video__beeld', '' ); // phpcs:ignore
 				} ?>
 				<span class="nk-video__play" aria-hidden="true"><?php echo nk_icoon( 'play', 24 ); // phpcs:ignore ?></span>
-				<?php if ( ! empty( $s['bijschrift'] ) ) : ?>
+				<?php if ( $heeft && ! empty( $s['bijschrift'] ) ) : // geen tekst in een leeg vlak ?>
 					<span class="nk-video__bijschrift"><?php echo esc_html( $s['bijschrift'] ); ?></span>
 				<?php endif; ?>
 				<?php if ( $heeft ) : ?>

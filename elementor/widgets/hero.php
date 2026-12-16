@@ -451,11 +451,10 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 							<?php else : ?>
 								<div class="nk-hero__filmleeg">
 									<span class="nk-hero__play" aria-hidden="true"><?php echo nk_icoon( 'play', 24 ); ?></span>
-									<p>Nog geen video gekozen</p>
 								</div>
 							<?php endif; ?>
 						</div>
-						<?php if ( $s['film_titel'] !== '' || $s['film_meta'] !== '' ) : ?>
+						<?php if ( ( $film_emb || $film_url ) && ( $s['film_titel'] !== '' || $s['film_meta'] !== '' ) ) : // geen tekst bij een leeg vlak ?>
 							<figcaption class="nk-hero__filmtekst">
 								<?php if ( $s['film_titel'] !== '' ) : ?>
 									<span class="nk-hero__filmtitel"><?php echo esc_html( $s['film_titel'] ); ?></span>
