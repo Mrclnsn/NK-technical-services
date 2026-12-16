@@ -83,6 +83,8 @@
       video.muted = true;
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
+    } else if (video) {
+      video.pause(); // "minder beweging": autoplay in de HTML terugdraaien, eerste beeld blijft staan
     }
   }
 

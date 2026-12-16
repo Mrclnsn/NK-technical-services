@@ -82,8 +82,9 @@
 @media (max-width: 768px) {
   .nk-aanvraagblok__titel-lang { display: none; }
   .nk-aanvraagblok__titel-kort { display: inline; }
-  .nk-aanvraagblok__portret,
-  .nk-aanvraagblok__naam,
+  /* Onder het formulier: compacte contactregel met portret, naam en nummer (geen los nummer). */
+  .nk-aanvraagblok__contact { gap: var(--nk-space-4); }
+  .nk-aanvraagblok__portret { flex-basis: 64px; width: 64px; height: 64px; border-width: 2px; }
   .nk-aanvraagblok__mail { display: none; }
-  .nk-aanvraagblok__tel { font-size: 36px; }
+  .nk-aanvraagblok__tel { font-size: 28px; }
 }
