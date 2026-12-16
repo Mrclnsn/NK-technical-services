@@ -39,6 +39,12 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* Verhouding komt uit de foto's zelf (inline). Staande foto's niet hoger dan het scherm. */
+.nk-voorna[style*="--nk-voorna-r"] {
+  width: 100%;
+  max-width: calc(min(80vh, 760px) * var(--nk-voorna-r));
+  margin-inline: auto;
+}
 .nk-voorna__laag { position: absolute; inset: 0; }
 .nk-voorna__laag .nk-beeld {
   width: 100%;
