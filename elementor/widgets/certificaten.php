@@ -4,6 +4,8 @@
  * een scan hebben: een afbeelding opent in een lightbox, een PDF in een nieuw tabblad.
  * Groepen ontstaan uit het veld "Groep": opeenvolgende kaarten met dezelfde groep
  * komen samen onder één kop.
+ * Standaard komen de certificaten uit het CMS (menu Certificaten); "Handmatig in dit
+ * blok" gebruikt de lijst hieronder.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -52,10 +54,17 @@ class NK_Widget_Certificaten extends \Elementor\Widget_Base {
 			'label' => 'Certificaten',
 			'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
 		] );
+		$this->add_control( 'certbron', [
+			'label'       => 'Certificaten',
+			'type'        => \Elementor\Controls_Manager::SELECT,
+			'default'     => 'cms',
+			'options'     => [ 'cms' => 'Uit het CMS', 'handmatig' => 'Handmatig in dit blok' ],
+			'description' => 'Uit het CMS: alles onder Certificaten in het beheer, per groep en op volgorde.',
+		] );
 		$this->add_control( 'notitie', [
 			'label'       => 'Notitie boven de lijst',
 			'type'        => \Elementor\Controls_Manager::TEXTAREA,
-			'default'     => 'Voorbeeldlijst. Laat Nick de actuele certificaten, nummers en geldigheidsdata aanleveren.',
+			'default'     => '',
 			'description' => 'Leeg laten om de notitie te verbergen.',
 		] );
 		$rep = new \Elementor\Repeater();
@@ -89,6 +98,7 @@ class NK_Widget_Certificaten extends \Elementor\Widget_Base {
 			'fields'      => $rep->get_controls(),
 			'title_field' => '{{{ groep }}}: {{{ naam }}}',
 			'default'     => $this->standaard(),
+			'condition'   => [ 'certbron' => 'handmatig' ],
 		] );
 		$this->add_control( 'linktekst', [
 			'label'   => 'Linktekst',
@@ -102,6 +112,24 @@ class NK_Widget_Certificaten extends \Elementor\Widget_Base {
 			'options' => [ 'h2' => 'H2', 'h3' => 'H3' ],
 		] );
 		$this->end_controls_section();
+	}
+
+	// Certificaten uit het CMS in dezelfde vorm als de handmatige lijst.
+	private function items( array $s ): array {
+		if ( ( $s['certbron'] ?? 'cms' ) === 'handmatig' ) {
+			return is_array( $s['certificaten'] ?? null ) ? $s['certificaten'] : [];
+		}
+		$items = [];
+		foreach ( nk_certificaten() as $c ) {
+			$items[ $c['groep'] ][] = [
+				'groep'   => $c['groep'],
+				'naam'    => $c['naam'],
+				'details' => implode( ' · ', array_filter( [ $c['details'], $c['meta'] ] ) ),
+				'bestand' => [ 'id' => 0, 'url' => $c['scan'] ],
+			];
+		}
+		// Groep op de plek van zijn eerste certificaat, ook als de volgorde ze door elkaar zet.
+		return $items ? array_merge( ...array_values( $items ) ) : [];
 	}
 
 	// Kaarten groeperen op opeenvolgende gelijke groepsnamen.
@@ -121,7 +149,7 @@ class NK_Widget_Certificaten extends \Elementor\Widget_Base {
 
 	protected function render(): void {
 		$s       = $this->get_settings_for_display();
-		$items   = is_array( $s['certificaten'] ?? null ) ? $s['certificaten'] : [];
+		$items   = $this->items( $s );
 		$tag     = in_array( $s['groep_tag'] ?? 'h2', [ 'h2', 'h3' ], true ) ? $s['groep_tag'] : 'h2';
 		$naamtag = $tag === 'h2' ? 'h3' : 'h4';
 		$dialoog = 'nk-cert-' . $this->get_id();

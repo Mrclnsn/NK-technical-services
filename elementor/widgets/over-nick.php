@@ -98,6 +98,13 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 			'label' => 'Certificaten',
 			'tab'   => $cm::TAB_CONTENT,
 		] );
+		$this->add_control( 'certbron', [
+			'label'       => 'Certificaten',
+			'type'        => $cm::SELECT,
+			'default'     => 'cms',
+			'options'     => [ 'cms' => 'Uit het CMS', 'handmatig' => 'Handmatig in dit blok' ],
+			'description' => 'Uit het CMS: de certificaten met "Ook bij Over Nick" (menu Certificaten). Ze linken naar de pagina Certificeringen.',
+		] );
 		$this->add_control( 'cert_kop', [
 			'label'   => 'Kop',
 			'type'    => $cm::TEXT,
@@ -129,12 +136,17 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 				[ 'naam' => 'GWO Basic Safety Training', 'meta' => 'Nr. 0000000 · geldig tot 09-2027', 'link' => $certpagina ],
 				[ 'naam' => 'PE-lassen NTA 8776', 'meta' => 'Nr. 0000000 · geldig tot 01-2028', 'link' => $certpagina ],
 			],
+			'condition'   => [ 'certbron' => 'handmatig' ],
 		] );
 		$this->end_controls_section();
 	}
 
 	protected function render(): void {
 		$s = $this->get_settings_for_display();
+		if ( ( $s['certbron'] ?? 'cms' ) !== 'handmatig' ) {
+			$certpagina        = [ 'url' => nk_pagina_url( 'certificeringen' ) ];
+			$s['certificaten'] = array_map( fn( $c ) => [ 'naam' => $c['naam'], 'meta' => $c['meta'], 'link' => $certpagina ], nk_certificaten( true ) );
+		}
 		?>
 		<div class="nk-overnick">
 			<div class="nk-overnick__foto">
