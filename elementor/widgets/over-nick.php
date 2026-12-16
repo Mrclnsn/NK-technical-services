@@ -108,7 +108,7 @@ class NK_Widget_Over_Nick extends \Elementor\Widget_Base {
 		$this->add_control( 'cert_kop', [
 			'label'   => 'Kop',
 			'type'    => $cm::TEXT,
-			'default' => 'Certificaten · te controleren',
+			'default' => 'Certificaten',
 		] );
 		$cert = new \Elementor\Repeater();
 		$cert->add_control( 'naam', [
