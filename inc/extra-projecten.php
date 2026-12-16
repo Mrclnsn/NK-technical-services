@@ -328,10 +328,10 @@ function nk_project_voorna( array $p, string $label_voor = 'Voor', string $label
 	?>
 	<div class="nk-voorna" data-nk-voorna style="--nk-positie: 50%;">
 		<div class="nk-voorna__laag nk-voorna__laag--na">
-			<?php echo nk_beeld( $p['na'], 'full', '', $p['na_alt'] ?: trim( $label_na . ': ' . $p['titel'], ': ' ) ); // phpcs:ignore ?>
+			<?php echo nk_voorna_beeld( $p['na'], $p['na_alt'] ?: trim( $label_na . ': ' . $p['titel'], ': ' ) ); // phpcs:ignore ?>
 		</div>
 		<div class="nk-voorna__laag nk-voorna__laag--voor">
-			<?php echo nk_beeld( $p['voor'], 'full', '', $p['voor_alt'] ?: trim( $label_voor . ': ' . $p['titel'], ': ' ) ); // phpcs:ignore ?>
+			<?php echo nk_voorna_beeld( $p['voor'], $p['voor_alt'] ?: trim( $label_voor . ': ' . $p['titel'], ': ' ) ); // phpcs:ignore ?>
 		</div>
 		<?php if ( $label_voor !== '' ) : ?>
 			<span class="nk-voorna__label nk-voorna__label--voor" aria-hidden="true"><?php echo esc_html( $label_voor ); ?></span>
@@ -734,4 +734,99 @@ function nk_project_voorbeelden(): array {
 		],
 	];
 }
+
+/* --------------------------------------------------------------------------
+   Foto's voor en na passend maken
+   Beide foto's krijgen een eigen uitsnede (beeldformaat nk-voorna) met dezelfde
+   verhouding als de schuif, uit het midden van de originele upload. Groter dan
+   2400 px breed wordt verkleind, kleiner wordt nooit vergroot; JPEG en WebP met
+   kwaliteit 92. Zo vallen voor en na precies over elkaar en blijft het scherp.
+   -------------------------------------------------------------------------- */
+
+const NK_VOORNA = [ 'breed' => 2400, 'verhouding' => 1.9, 'kwaliteit' => 92 ];
+
+// Maakt de uitsneden (2400 en 1200 breed, voor srcset) als die er nog niet zijn.
+// Geeft true als de grote uitsnede er (nu) is.
+function nk_voorna_maak( int $id ): bool {
+	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+		return false;
+	}
+	$meta = wp_get_attachment_metadata( $id );
+	if ( ! is_array( $meta ) ) {
+		return false;
+	}
+	if ( ! empty( $meta['sizes']['nk-voorna']['file'] ) ) {
+		return true;
+	}
+	$bron = function_exists( 'wp_get_original_image_path' ) ? wp_get_original_image_path( $id ) : get_attached_file( $id );
+	if ( ! $bron || ! file_exists( $bron ) ) {
+		return false;
+	}
+	$pad   = pathinfo( get_attached_file( $id ) );
+	$ext   = pathinfo( $bron, PATHINFO_EXTENSION );
+	$vorig = 0;
+	foreach ( [ 'nk-voorna' => NK_VOORNA['breed'], 'nk-voorna-klein' => (int) ( NK_VOORNA['breed'] / 2 ) ] as $naam => $max ) {
+		$editor = wp_get_image_editor( $bron ); // Per formaat opnieuw: elke uitsnede rechtstreeks uit het origineel.
+		if ( is_wp_error( $editor ) ) {
+			return false;
+		}
+		if ( method_exists( $editor, 'maybe_exif_rotate' ) ) {
+			$editor->maybe_exif_rotate(); // Telefoonfoto's rechtop.
+		}
+		$maat = $editor->get_size();
+		$w    = (int) $maat['width'];
+		$h    = (int) $maat['height'];
+		if ( $w < 10 || $h < 10 ) {
+			return false;
+		}
+		// Grootste uitsnede met de juiste verhouding, uit het midden.
+		$doel = NK_VOORNA['verhouding'];
+		if ( $w / $h > $doel ) {
+			$uh = $h;
+			$uw = (int) round( $h * $doel );
+		} else {
+			$uw = $w;
+			$uh = (int) round( $w / $doel );
+		}
+		$dw = min( $uw, $max ); // Nooit vergroten.
+		if ( $naam !== 'nk-voorna' && $dw >= $vorig ) {
+			break; // Origineel te klein voor een aparte kleine versie.
+		}
+		$dh = (int) round( $dw / $doel );
+		$editor->set_quality( NK_VOORNA['kwaliteit'] );
+		if ( is_wp_error( $editor->crop( (int) floor( ( $w - $uw ) / 2 ), (int) floor( ( $h - $uh ) / 2 ), $uw, $uh, $dw, $dh ) ) ) {
+			return false;
+		}
+		$opslag = $editor->save( trailingslashit( $pad['dirname'] ) . $pad['filename'] . '-voorna-' . $dw . 'x' . $dh . '.' . $ext );
+		if ( is_wp_error( $opslag ) ) {
+			return false;
+		}
+		$meta['sizes'][ $naam ] = [
+			'file'      => wp_basename( $opslag['path'] ),
+			'width'     => (int) $opslag['width'],
+			'height'    => (int) $opslag['height'],
+			'mime-type' => $opslag['mime-type'],
+			'filesize'  => (int) @filesize( $opslag['path'] ), // phpcs:ignore
+		];
+		$vorig = $dw;
+	}
+	wp_update_attachment_metadata( $id, $meta );
+	return true;
+}
+
+// Beeld voor de schuif: de passende uitsnede (wordt zo nodig eerst gemaakt).
+function nk_voorna_beeld( $media, string $alt = '' ): string {
+	$id = is_array( $media ) ? (int) ( $media['id'] ?? 0 ) : (int) $media;
+	if ( $id && nk_voorna_maak( $id ) ) {
+		return nk_beeld( $id, 'nk-voorna', '', $alt );
+	}
+	return nk_beeld( $media, 'full', '', $alt );
+}
+
+// Meteen bij het opslaan van een project, zodat de eerste bezoeker niet hoeft te wachten.
+add_action( 'save_post_nk_project', function ( int $id ) {
+	foreach ( [ 'voor', 'na' ] as $k ) {
+		nk_voorna_maak( (int) nk_project_veld( $id, $k ) );
+	}
+}, 20 );
 
