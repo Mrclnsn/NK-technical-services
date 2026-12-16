@@ -35,13 +35,34 @@
         focus.classList.toggle('is-links', x > 60);
         if (label) label.textContent = li.getAttribute('data-titel') || '';
         focus.hidden = false;
+        botsing();
         // Opnieuw starten van de ring-animatie bij elk nieuw project.
         focus.classList.remove('is-nieuw');
         void focus.offsetWidth;
         focus.classList.add('is-nieuw');
       } else {
         focus.hidden = true;
+        botsing();
       }
+    }
+
+    // Valt het label van het actieve project over dat van de thuisbasis, dan wijkt de thuisbasis even.
+    var thuis = root.querySelector('.nk-pin--thuisbasis.nk-pin--label');
+    function botsing() {
+      if (!thuis) return;
+      var a = thuis.querySelector('.nk-pin__label').getBoundingClientRect();
+      var f = focus.hidden || !label ? null : label.getBoundingClientRect();
+      var raakt = false;
+      if (f) {
+        // De markering schuift met een overgang: reken met de eindplek, niet met de plek van nu.
+        var k = kaart.getBoundingClientRect();
+        var nu = focus.getBoundingClientRect();
+        var dx = k.left + k.width * parseFloat(focus.style.left) / 100 - (nu.left + nu.width / 2);
+        var dy = k.top + k.height * parseFloat(focus.style.top) / 100 - (nu.top + nu.height / 2);
+        var m = 8; // ook bijna rakende labels ogen rommelig
+        raakt = !(a.right + m < f.left + dx || f.right + dx + m < a.left || a.bottom + m < f.top + dy || f.bottom + dy + m < a.top);
+      }
+      thuis.classList.toggle('is-bedekt', raakt);
     }
 
     // Een smalle band midden in het scherm bepaalt welk project actief is.
@@ -62,6 +83,8 @@
       return getComputedStyle(kaart).position === 'sticky';
     }
     function meet() {
+      // Kaarthoogte voor de CSS: de kaart blijft verticaal midden in beeld staan.
+      root.style.setProperty('--nk-kaart-h', kaart.offsetHeight + 'px');
       lijst.style.transform = '';
       lijst.style.marginBottom = '';
       bereik = 0;
@@ -88,7 +111,11 @@
     }
     window.addEventListener('scroll', opScroll, { passive: true });
     window.addEventListener('resize', meet);
-    if ('ResizeObserver' in window) new ResizeObserver(meet).observe(lijst);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(meet);
+      ro.observe(lijst);
+      ro.observe(kaart);
+    }
 
     function schakel() {
       if (breed.matches) {
