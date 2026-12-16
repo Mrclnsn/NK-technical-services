@@ -322,7 +322,7 @@ html.nk-scroll-vast body { overflow: hidden; }
   background: var(--nk-antraciet);
   color: var(--nk-on-antraciet);
 }
-.nk-whatsapp__portret { width: 44px; height: 44px; flex-shrink: 0; background: var(--nk-staal-licht); overflow: hidden; }
+.nk-whatsapp__portret { box-sizing: border-box; width: 44px; height: 44px; flex-shrink: 0; background: var(--nk-staal-licht); overflow: hidden; border: 2px solid var(--nk-rood); border-radius: 50%; }
 .nk-whatsapp__portret .nk-beeld--leeg { min-height: 0; height: 100%; background: var(--nk-staal-licht); }
 .nk-whatsapp__portret .nk-beeld--leeg .nk-icoon { width: 18px; height: 18px; }
 .nk-whatsapp__naam { font-weight: 600; font-size: 17px; line-height: 1.6; }
