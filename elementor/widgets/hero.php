@@ -204,6 +204,39 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 			'description' => 'Link naar een WebVTT-bestand met Nederlandse ondertitels.',
 			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
 		] );
+		$this->add_control( 'film_kader_kop', [
+			'label'     => 'Uitsnede',
+			'type'      => $cm::HEADING,
+			'separator' => 'before',
+			'condition' => [ 'film_tonen' => 'yes' ],
+		] );
+		$this->add_control( 'film_x', [
+			'label'       => 'Links / rechts (%)',
+			'type'        => $cm::SLIDER,
+			'size_units'  => [ '%' ],
+			'range'       => [ '%' => [ 'min' => 0, 'max' => 100, 'step' => 1 ] ],
+			'default'     => [ 'unit' => '%', 'size' => 50 ],
+			'description' => '0 toont de linkerkant van de video, 100 de rechterkant.',
+			'condition'   => [ 'film_tonen' => 'yes' ],
+		] );
+		$this->add_control( 'film_y', [
+			'label'       => 'Boven / onder (%)',
+			'type'        => $cm::SLIDER,
+			'size_units'  => [ '%' ],
+			'range'       => [ '%' => [ 'min' => 0, 'max' => 100, 'step' => 1 ] ],
+			'default'     => [ 'unit' => '%', 'size' => 50 ],
+			'description' => '0 toont de bovenkant, 100 de onderkant. Werkt alleen als de video hoger is dan het vlak: zoom dan iets in.',
+			'condition'   => [ 'film_tonen' => 'yes' ],
+		] );
+		$this->add_control( 'film_zoom', [
+			'label'       => 'Inzoomen (%)',
+			'type'        => $cm::SLIDER,
+			'size_units'  => [ '%' ],
+			'range'       => [ '%' => [ 'min' => 100, 'max' => 200, 'step' => 5 ] ],
+			'default'     => [ 'unit' => '%', 'size' => 100 ],
+			'description' => '100 is de hele hoogte of breedte; hoger geeft ruimte om te verschuiven.',
+			'condition'   => [ 'film_tonen' => 'yes' ],
+		] );
 		$this->end_controls_section();
 
 		// Scrollhint onderaan de hero
@@ -326,7 +359,19 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 					$duur       = preg_match( '/\d+:\d{2}/', (string) $s['film_meta'], $m ) ? ' · ' . $m[0] : '';
 					$film_titel = (string) $s['film_titel'] . $duur;
 					?>
-					<figure class="nk-hero__film" data-nk-film>
+					<?php
+					$kader = static function ( $waarde, int $min, int $max, int $standaard ): float {
+						$n = is_array( $waarde ) && is_numeric( $waarde['size'] ?? null ) ? (float) $waarde['size'] : $standaard;
+						return max( $min, min( $max, $n ) );
+					};
+					$film_stijl = sprintf(
+						'--film-x:%s;--film-y:%s;--film-zoom:%s',
+						$kader( $s['film_x'] ?? null, 0, 100, 50 ) / 100,
+						$kader( $s['film_y'] ?? null, 0, 100, 50 ) / 100,
+						$kader( $s['film_zoom'] ?? null, 100, 200, 100 ) / 100
+					);
+					?>
+					<figure class="nk-hero__film" data-nk-film style="<?php echo esc_attr( $film_stijl ); ?>">
 						<div class="nk-hero__filmbeeld">
 							<?php if ( $film_emb ) : ?>
 								<?php // hero.js zet de bron: zonder bediening, herhalend, vanzelf zonder geluid (niet bij "minder beweging"). ?>

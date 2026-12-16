@@ -140,23 +140,29 @@
   background: var(--nk-antraciet-zacht);
   clip-path: polygon(calc(var(--schuin) + var(--lijn)) 0, 100% 0, 100% 100%, var(--lijn) 100%);
 }
+/* Uitsnede (widget, Uitsnede): --film-x/-y van 0 tot 1 (0,5 = midden), --film-zoom 1 tot 2. */
 .nk-hero__filmbeeld video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: calc(var(--film-x, .5) * 100%) calc(var(--film-y, .5) * 100%);
+  transform: scale(var(--film-zoom, 1));
+  transform-origin: calc(var(--film-x, .5) * 100%) calc(var(--film-y, .5) * 100%);
 }
-/* Iframe (YouTube/Vimeo) als "cover": 16:9 zo groot dat het vlak altijd vol is. */
+/* Iframe (YouTube/Vimeo) als "cover": 16:9 zo groot dat het vlak altijd vol is,
+   en verschoven zoals object-position: het overschot links/boven is (vlak - beeld) x positie. */
 .nk-hero__filmbeeld iframe {
+  --film-b: calc(max(100cqw, 177.78cqh) * var(--film-zoom, 1));
+  --film-h: calc(max(100cqh, 56.25cqw) * var(--film-zoom, 1));
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100cqw, 177.78cqh);
-  height: max(100cqh, 56.25cqw);
+  left: calc((100cqw - var(--film-b)) * var(--film-x, .5));
+  top: calc((100cqh - var(--film-h)) * var(--film-y, .5));
+  width: var(--film-b);
+  height: var(--film-h);
   max-width: none;   /* algemene iframe-regel (max-width: 100%) zou het beeld versmallen */
   max-height: none;
   border: 0;
-  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 /* Verloop: links in het donker van de hero, onderin voor het bijschrift. */
