@@ -1,10 +1,10 @@
 /* ==========================================================================
-   NK Hero (homepage): video-achtergrond met overlay, kop en videoknop.
+   NK Hero (homepage): video-achtergrond met overlay, kop en video rechts.
    ========================================================================== */
 
 .nk-hero {
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* clip en niet hidden: anders plakt de scrollhint (sticky) niet */
   background: var(--nk-antraciet);
   color: var(--nk-on-antraciet);
   isolation: isolate;
@@ -33,7 +33,7 @@
 .nk-hero__binnen {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* tekst begint op --nk-kop-boven, net als de paginakop */
   min-height: 760px;
   padding-block: 96px;
 }
@@ -121,37 +121,144 @@
 }
 .nk-hero__bewijs .nk-icoon { color: var(--nk-rood-tekst-donker); }
 
-/* Videoknop rechtsonder */
-.nk-hero__filmknop {
-  position: absolute;
-  right: var(--zijmarge);
-  bottom: 68px;
-  display: flex;
-  align-items: center;
-  gap: var(--nk-space-4);
-  padding: var(--nk-space-4);
-  background: var(--nk-antraciet);
-  border: 1px solid var(--nk-border-donker);
-  border-radius: 0;
-  color: var(--nk-on-antraciet);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .2s, background-color .2s;
+/* Video: vult op desktop de rechterkant van de hero tot de schermrand, met een
+   schuine linkerkant en een rode lijn langs die schuinte. Op kleinere schermen
+   een 16:9-vlak onder de tekst. Het beeld vult altijd het vlak (cover). */
+.nk-hero__film {
+  --schuin: 96px;  /* horizontale verschuiving van de schuine kant */
+  --lijn: 6px;     /* dikte van de rode lijn */
+  position: relative;
+  margin: 0;
+  background: var(--nk-rood);
+  clip-path: polygon(var(--schuin) 0, 100% 0, 100% 100%, 0 100%);
 }
-.nk-hero__filmknop:hover { border-color: var(--nk-staal); background: var(--nk-antraciet-zacht); }
+.nk-hero__filmbeeld {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--nk-antraciet-zacht);
+  clip-path: polygon(calc(var(--schuin) + var(--lijn)) 0, 100% 0, 100% 100%, var(--lijn) 100%);
+}
+.nk-hero__filmbeeld video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Iframe (YouTube/Vimeo) als "cover": 16:9 zo groot dat het vlak altijd vol is. */
+.nk-hero__filmbeeld iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  max-width: none;   /* algemene iframe-regel (max-width: 100%) zou het beeld versmallen */
+  max-height: none;
+  border: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* Verloop: links in het donker van de hero, onderin voor het bijschrift. */
+.nk-hero__filmbeeld::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(32, 39, 46, .55) 0%, rgba(32, 39, 46, 0) 35%),
+    linear-gradient(0deg, rgba(32, 39, 46, .85) 0%, rgba(32, 39, 46, 0) 40%);
+}
+.nk-hero__filmlaag {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.nk-hero__filmleeg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nk-space-3);
+  height: 100%;
+  font-size: 14px;
+  color: var(--nk-on-antraciet-gedempt);
+}
 .nk-hero__play {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   background: var(--nk-rood);
   color: #fff;
 }
-.nk-hero__filmtekst { display: flex; flex-direction: column; gap: 2px; }
+
+/* Bediening rechtsboven: geluid (rood, valt op) en pauze. */
+.nk-hero__filmbediening {
+  position: absolute;
+  top: var(--nk-space-6);
+  right: var(--film-rechts, var(--nk-space-6));
+  display: flex;
+  gap: var(--nk-space-2);
+}
+.nk-hero__geluid,
+.nk-hero__filmpauze {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+.nk-hero__geluid {
+  gap: var(--nk-space-2);
+  padding: 0 18px;
+  background: var(--nk-rood);
+  font-family: var(--nk-font-kop);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.nk-hero__geluid:hover { background: var(--nk-rood-hover); }
+.nk-hero__geluid[aria-pressed="true"] { background: rgba(32, 39, 46, .8); }
+.nk-hero__geluid[aria-pressed="true"]:hover { background: var(--nk-antraciet); }
+.nk-hero__filmpauze { width: 44px; padding: 0; background: rgba(32, 39, 46, .8); }
+.nk-hero__filmpauze:hover { background: var(--nk-antraciet); }
+.nk-hero__filmpauze[aria-pressed="true"] .nk-hero__pauze-icoon {
+  width: 0;
+  height: 0;
+  border-block: 7px solid transparent;
+  border-inline: 11px solid currentColor;
+  border-inline-end: 0;
+  margin-left: 3px;
+}
+
+/* Bijschrift linksonder op het beeld */
+.nk-hero__filmtekst {
+  position: absolute;
+  left: calc(var(--lijn) + var(--nk-space-8));
+  bottom: var(--nk-space-6);
+  max-width: calc(100% - 160px); /* vrij van de WhatsApp-knop rechtsonder */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
 .nk-hero__filmtitel { font-weight: 600; font-size: 17px; line-height: 1.6; }
 .nk-hero__filmmeta { font-size: 14px; line-height: 1.5; color: var(--nk-on-antraciet-gedempt); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-hero__film { animation: nk-hero-film-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes nk-hero-film-in {
+    from { clip-path: polygon(calc(100% + var(--schuin)) 0, 100% 0, 100% 100%, 100% 100%); }
+  }
+}
 
 /* Pauzeknop voor de achtergrondvideo (WCAG 2.2.2) */
 .nk-hero__pauze {
@@ -185,82 +292,137 @@
   margin-left: 3px;
 }
 
-/* Videovenster (overlay 118:12470) */
-.nk-hero__dialog {
-  width: min(960px, calc(100vw - 32px));
-  max-width: none;
-  max-height: calc(100vh - 32px);
-  padding: 0;
-  border: 0;
-  background: var(--nk-antraciet-zacht);
-  color: var(--nk-on-antraciet);
+/* Scrollhint: label met rood vierkant en stuiterende pijl, midden in de vrije
+   zone onder de tekst (padding-bottom van .nk-hero__binnen). Is de hero hoger
+   dan het scherm, dan plakt hij onderaan het scherm (sticky rail). */
+.nk-hero__scrollrail {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  height: 0;
+  pointer-events: none;
 }
-.nk-hero__dialog::backdrop { background: rgba(32, 39, 46, .85); }
-.nk-hero__dialogkop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--nk-space-4);
-  padding: var(--nk-space-4) var(--nk-space-6);
-  background: var(--nk-antraciet);
-}
-.nk-hero__dialogtitel { font-weight: 600; font-size: 17px; line-height: 1.6; }
-.nk-hero__sluit {
-  display: flex;
-  padding: 4px;
-  background: none;
-  border: 0;
-  color: #fff;
-  cursor: pointer;
-}
-.nk-hero__dialogbeeld { aspect-ratio: 16 / 9; background: var(--nk-antraciet-zacht); }
-.nk-hero__dialogbeeld video { display: block; width: 100%; height: 100%; background: #000; }
-.nk-hero__dialogleeg {
+.nk-hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--nk-space-4);
-  height: 100%;
-  font-size: 14px;
-  color: var(--nk-on-antraciet-gedempt);
-  text-align: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--nk-on-antraciet);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateX(-50%);
+  transition: opacity .3s ease-out;
 }
-.nk-hero__dialogplay {
+.nk-hero__scroll-label {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nk-hero__scroll-blok {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  background: #fff;
-  color: var(--nk-ink);
+  width: 48px;
+  height: 48px;
+  background: var(--nk-rood);
+  color: #fff;
+  transition: background-color .2s;
 }
+.nk-hero__scroll:hover .nk-hero__scroll-blok { background: var(--nk-rood-hover); }
+.nk-hero__scroll.is-weg { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nk-hero__dialog[open] { animation: nk-hero-in .2s ease-out; }
-  @keyframes nk-hero-in { from { opacity: 0; transform: translateY(12px); } }
+  .nk-hero__scroll-blok .nk-icoon { animation: nk-hero-stuiter 1.6s ease-in-out infinite; }
+  /* Ring die uitdijt en vervaagt: trekt het oog zonder te knipperen. */
+  .nk-hero__scroll-blok::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--nk-rood);
+    animation: nk-hero-ring 2s ease-out infinite;
+  }
+  @keyframes nk-hero-stuiter {
+    0%, 100% { transform: translateY(-3px); }
+    50% { transform: translateY(4px); }
+  }
+  @keyframes nk-hero-ring {
+    0% { opacity: .9; transform: scale(1); }
+    70%, 100% { opacity: 0; transform: scale(1.5); }
+  }
+}
+
+/* Desktop: hero vult het scherm (max. 820px), met een vaste zone onderin voor de hint.
+   Tekst links, video rechts; beide beginnen bovenaan (zoals tekst en foto in de paginakop). */
+@media (min-width: 1181px) {
+  .nk-hero__binnen {
+    min-height: clamp(600px, calc(100svh - var(--nk-kop-hoogte)), 820px);
+    padding-block: var(--nk-kop-boven) 128px;
+  }
+  .nk-hero__inhoud { max-width: 600px; }
+  /* Video van onder de tekstkolom (600px + 64px tussenruimte) tot de schermrand. */
+  .nk-hero__film {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--zijmarge) + 664px);
+    right: calc((100% - 100vw) / 2);
+    /* Bediening op één lijn met de rechterrand van de inhoud (header-knop). */
+    --film-rechts: max(var(--zijmarge), (100vw - 1200px) / 2);
+  }
+}
+/* Laag scherm: de hero past niet en de hint plakt onderaan het scherm, over de
+   tekst heen. Dan alleen het rode vierkant (48px), in de tussenruimte (64px) tussen
+   de tekstkolom (600px) en de video. */
+@media (min-width: 1181px) and (max-height: 822px) {
+  .nk-hero__scroll {
+    left: calc(max(var(--zijmarge), (100% - 1200px) / 2) + 608px);
+    bottom: 16px;
+    transform: none;
+  }
+  .nk-hero__scroll-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* ---------- Responsief ---------- */
 
 @media (max-width: 1180px) {
   .nk-hero__titel { font-size: 80px; }
-  .nk-hero__binnen { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--nk-space-8); }
-  .nk-hero__filmknop { position: static; }
+  /* Rechts naast de tekstkolom is hier nog 200 tot 370px vrij: hint rechts,
+     boven de WhatsApp-knop (24px + 60px). */
+  .nk-hero__scroll { left: auto; right: var(--zijmarge); bottom: 100px; transform: none; }
+  .nk-hero__binnen { padding-block: var(--nk-kop-boven) 96px; }
+  .nk-hero__binnen { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--nk-space-8); }
+  .nk-hero__film { --schuin: 48px; flex: 0 0 auto; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; }
 }
 
 @media (max-width: 1024px) {
-  .nk-hero__binnen { min-height: 640px; padding-block: 72px; }
+  /* De video staat onder de tekst: hint rechts in een vrije strook naast de video,
+     boven de WhatsApp-knop, alleen het rode vierkant. */
+  .nk-hero__scroll { left: auto; right: var(--zijmarge); bottom: 100px; transform: none; }
+  .nk-hero__scroll-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nk-hero__film { max-width: min(760px, calc(100% - 72px)); }
+  .nk-hero__binnen { min-height: 640px; padding-block: var(--nk-kop-boven) 128px; }
   .nk-hero__titel { font-size: 72px; }
 }
 
 @media (max-width: 768px) {
   /* Mobiel ontwerp: geen achtergrondbeeld, alles onder elkaar. */
   .nk-hero__beeld,
-  .nk-hero__pauze { display: none; }
+  .nk-hero__pauze,
+  .nk-hero__scrollrail { display: none; }
   .nk-hero__binnen {
     min-height: 0;
-    padding-block: 40px 48px;
+    padding-block: var(--nk-kop-boven) 48px;
     gap: 20px;
   }
   .nk-hero__inhoud { gap: 20px; max-width: none; width: 100%; }
@@ -275,14 +437,16 @@
   .nk-hero__knoppen { flex-direction: column; gap: var(--nk-space-3); width: 100%; }
   .nk-hero__knoppen .nk-btn { width: 100%; justify-content: flex-start; }
   .nk-hero__bewijs { display: none; }
-  .nk-hero__filmknop {
-    width: 100%;
-    gap: var(--nk-space-3);
-    padding: var(--nk-space-3);
-    background: var(--nk-antraciet-zacht);
-  }
+  .nk-hero__film { max-width: none; }
   .nk-hero__play { width: 40px; height: 40px; }
   .nk-hero__play .nk-icoon { width: 20px; height: 20px; }
+  .nk-hero__film { --schuin: 32px; --lijn: 4px; }
+  .nk-hero__filmbediening { top: var(--nk-space-3); right: var(--nk-space-3); }
+  .nk-hero__geluid { height: 40px; padding: 0 12px; font-size: 14px; }
+  .nk-hero__filmpauze { width: 40px; height: 40px; }
+  .nk-hero__filmtekst { left: calc(var(--lijn) + var(--nk-space-4)); bottom: var(--nk-space-3); max-width: calc(100% - 32px); }
+  .nk-hero__filmtitel { font-size: 15px; }
+  .nk-hero__filmmeta { font-size: 13px; }
 }
 
 @media (max-width: 480px) {
