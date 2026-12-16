@@ -72,6 +72,9 @@ html {
   overflow-x: clip; /* vangnet tegen horizontaal scrollen; clip (niet hidden) zodat sticky blijft werken */
   scroll-padding-top: var(--nk-kop-gescrold); /* bij een sprong is de kop altijd al compact */
 }
+/* Vloeiend scrollen (Lenis) doet het naglijden zelf; CSS smooth zou elke stap opnieuw
+   animeren en het scrollen verdubbelen. */
+html.lenis { scroll-behavior: auto !important; }
 
 body {
   margin: 0;

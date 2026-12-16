@@ -1,7 +1,8 @@
 /**
  * NK Technical Services: gedrag van de globale onderdelen.
  * Megamenu, mobiel menu, WhatsApp-knop, aanvraagpaneel en de formulieren
- * (stappen, validatie en versturen met fetch). Zonder libraries.
+ * (stappen, validatie en versturen met fetch). Zonder libraries; vloeiend scrollen
+ * (Lenis) staat los hiervan in vloeiend.js.
  */
 (function () {
   'use strict';
@@ -11,6 +12,15 @@
   var config = window.nkGlobaal || {};
   var bewegingUit = window.matchMedia('(prefers-reduced-motion: reduce)');
   var mobiel = window.matchMedia('(max-width: 768px)');
+
+  // Naar een formulier scrollen; via vloeiend scrollen als dat aan staat (vloeiend.js).
+  function naarFormulier(form) {
+    if (window.nkScroll) {
+      window.nkScroll.naar(form);
+    } else {
+      form.scrollIntoView({ behavior: bewegingUit.matches ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
 
   html.classList.add('nk-js');
 
@@ -407,7 +417,7 @@
       // In een paneel naar boven scrollen, op de pagina het formulier in beeld houden.
       var scroller = form.closest('.nk-paneel__inhoud');
       if (scroller) scroller.scrollTop = 0;
-      else if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ behavior: bewegingUit.matches ? 'auto' : 'smooth', block: 'start' });
+      else if (form.getBoundingClientRect().top < 0) naarFormulier(form);
     }
   }
 
@@ -560,7 +570,7 @@
       bedankt.hidden = false;
       bedankt.focus({ preventScroll: true });
       if (!form.closest('.nk-paneel') && form.getBoundingClientRect().top < 0) {
-        form.scrollIntoView({ behavior: bewegingUit.matches ? 'auto' : 'smooth', block: 'start' });
+        naarFormulier(form);
       }
     }
   }
