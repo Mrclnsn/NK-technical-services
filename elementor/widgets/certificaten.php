@@ -158,7 +158,7 @@ class NK_Widget_Certificaten extends \Elementor\Widget_Base {
 											<a class="nk-certkaart__link" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $label . ' (PDF, opent in nieuw tabblad)' ); ?>">
 										<?php else :
 											$heeft_lightbox = true; ?>
-											<a class="nk-certkaart__link" href="<?php echo esc_url( $url ); ?>" data-nk-lightbox="<?php echo esc_attr( $dialoog ); ?>" data-nk-titel="<?php echo esc_attr( (string) $item['naam'] ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" aria-haspopup="dialog">
+											<a class="nk-certkaart__link" href="<?php echo esc_url( $url ); ?>" data-nk-certbox="<?php echo esc_attr( $dialoog ); ?>" data-nk-titel="<?php echo esc_attr( (string) $item['naam'] ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" aria-haspopup="dialog">
 										<?php endif; ?>
 											<span><?php echo esc_html( (string) $s['linktekst'] ); ?></span><?php echo nk_icoon( 'pijl', 20 ); // phpcs:ignore ?>
 										</a>
@@ -171,12 +171,12 @@ class NK_Widget_Certificaten extends \Elementor\Widget_Base {
 			<?php endforeach; ?>
 
 			<?php if ( $heeft_lightbox ) : ?>
-				<dialog class="nk-lightbox" id="<?php echo esc_attr( $dialoog ); ?>" aria-labelledby="<?php echo esc_attr( $dialoog ); ?>-titel">
-					<div class="nk-lightbox__kop">
+				<dialog class="nk-certbox" id="<?php echo esc_attr( $dialoog ); ?>" aria-labelledby="<?php echo esc_attr( $dialoog ); ?>-titel">
+					<div class="nk-certbox__kop">
 						<p class="nk-kop-3" id="<?php echo esc_attr( $dialoog ); ?>-titel"></p>
-						<button type="button" class="nk-lightbox__sluit" data-nk-sluit aria-label="Sluiten"><?php echo nk_icoon( 'sluiten', 24 ); // phpcs:ignore ?></button>
+						<button type="button" class="nk-certbox__sluit" data-nk-sluit aria-label="Sluiten"><?php echo nk_icoon( 'sluiten', 24 ); // phpcs:ignore ?></button>
 					</div>
-					<img class="nk-lightbox__beeld" src="" alt="">
+					<img class="nk-certbox__beeld" src="" alt="">
 				</dialog>
 			<?php endif; ?>
 		</div>

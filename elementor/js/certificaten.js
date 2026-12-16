@@ -6,14 +6,14 @@
   'use strict';
 
   document.addEventListener('click', function (e) {
-    var link = e.target.closest ? e.target.closest('[data-nk-lightbox]') : null;
+    var link = e.target.closest ? e.target.closest('[data-nk-certbox]') : null;
     if (link) {
-      var dialoog = document.getElementById(link.getAttribute('data-nk-lightbox'));
+      var dialoog = document.getElementById(link.getAttribute('data-nk-certbox'));
       if (!dialoog || typeof dialoog.showModal !== 'function') return; // valt terug op gewone link
       e.preventDefault();
       var titel = link.getAttribute('data-nk-titel') || '';
-      var beeld = dialoog.querySelector('.nk-lightbox__beeld');
-      var kop = dialoog.querySelector('.nk-lightbox__kop .nk-kop-3');
+      var beeld = dialoog.querySelector('.nk-certbox__beeld');
+      var kop = dialoog.querySelector('.nk-certbox__kop .nk-kop-3');
       if (kop) kop.textContent = titel;
       if (beeld) {
         beeld.src = link.getAttribute('href');
@@ -32,14 +32,14 @@
     }
 
     // Klik op de achtergrond (de dialog zelf, niet de inhoud) sluit.
-    if (e.target.matches && e.target.matches('dialog.nk-lightbox')) {
+    if (e.target.matches && e.target.matches('dialog.nk-certbox')) {
       e.target.close();
     }
   });
 
   document.addEventListener('close', function (e) {
     var d = e.target;
-    if (!d.matches || !d.matches('dialog.nk-lightbox')) return;
+    if (!d.matches || !d.matches('dialog.nk-certbox')) return;
     if (d._nkTerug) d._nkTerug.focus();
   }, true);
 })();
