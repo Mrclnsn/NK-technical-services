@@ -30,9 +30,12 @@
 }
 .nk-aanvraagblok__portret {
   flex: 0 0 112px;
+  box-sizing: border-box;
   width: 112px;
   height: 112px;
   overflow: hidden;
+  border: 3px solid var(--nk-rood); /* rond portret met rode rand, net als in WhatsApp */
+  border-radius: 50%;
 }
 .nk-aanvraagblok__portret .nk-beeld--leeg { min-height: 0; height: 100%; background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
 .nk-aanvraagblok__gegevens { display: flex; flex-direction: column; gap: var(--nk-space-1); min-width: 0; }
