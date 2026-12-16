@@ -1,0 +1,109 @@
+<?php
+/**
+ * Globale onderdelen: megamenu, mobiel menu, zwevende knoppen en het aanvraagpaneel.
+ * Laadt assets/css/globaal.css en assets/js/globaal.js op elke pagina en zet het
+ * aanvraagpaneel onderaan de pagina (wp_footer).
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Extra instellingen voor de globale onderdelen (Customizer > NK bedrijfsgegevens).
+ * Staan los van nk_opties_standaard(), zodat instellingen.php ongewijzigd blijft.
+ */
+function nk_globaal_standaard(): array {
+	return [
+		'contactpersoon'  => 'Nick Kremer',
+		'beschikbaarheid' => 'Beschikbaar · deze week nog ruimte',
+		'portret'         => 0,
+		'whatsapp_tekst'  => 'Hoi Nick, ik heb een vraag over een klus.',
+		'whatsapp_sub'    => 'Meestal binnen een uur antwoord',
+		'whatsapp_bericht'=> 'Hoi, ik ben Nick. Stuur me een appje met wat er speelt, een foto erbij helpt. Ik reageer zo snel mogelijk.',
+		'bereikbaar'      => 'Bereikbaar ma t/m vr 07.30 – 17.30 uur. Bij spoed ook daarbuiten.',
+		'google_score'    => '4,9',
+		'google_aantal'   => '23',
+		'inhuurprofiel'   => '',
+	];
+}
+
+function nk_globaal_optie( string $sleutel ): string {
+	$standaard = nk_globaal_standaard();
+	return (string) get_theme_mod( 'nk_' . $sleutel, $standaard[ $sleutel ] ?? '' );
+}
+
+// Voornaam van de contactpersoon, voor teksten als "Bel Nick".
+function nk_voornaam(): string {
+	$naam = trim( nk_globaal_optie( 'contactpersoon' ) );
+	return $naam === '' ? '' : strtok( $naam, ' ' );
+}
+
+// Portret van de contactpersoon: gekozen afbeelding of een lege placeholder.
+function nk_portret( string $klasse = '', string $grootte = 'thumbnail' ): string {
+	return nk_beeld( (int) nk_globaal_optie( 'portret' ), $grootte, $klasse, nk_globaal_optie( 'contactpersoon' ) );
+}
+
+// Beschikbaarheidslabel met groene stip. $thema: donker of licht.
+function nk_beschikbaarheid( string $thema = 'donker' ): string {
+	$tekst = nk_globaal_optie( 'beschikbaarheid' );
+	if ( $tekst === '' ) {
+		return '';
+	}
+	return sprintf(
+		'<p class="nk-beschikbaar nk-beschikbaar--%s"><span class="nk-beschikbaar__stip" aria-hidden="true"></span>%s</p>',
+		$thema === 'licht' ? 'licht' : 'donker',
+		esc_html( $tekst )
+	);
+}
+
+add_action( 'customize_register', function ( WP_Customize_Manager $wpc ) {
+	$velden = [
+		'contactpersoon'   => [ 'Naam contactpersoon', 'text' ],
+		'beschikbaarheid'  => [ 'Beschikbaarheid (mobiel menu)', 'text' ],
+		'whatsapp_tekst'   => [ 'WhatsApp: voorgevuld bericht', 'text' ],
+		'whatsapp_sub'     => [ 'WhatsApp-kaart: regel onder de naam', 'text' ],
+		'whatsapp_bericht' => [ 'WhatsApp-kaart: begroeting', 'textarea' ],
+		'bereikbaar'       => [ 'Bereikbaarheid (contactkaart)', 'text' ],
+		'google_score'     => [ 'Google-score (bijv. 4,9)', 'text' ],
+		'google_aantal'    => [ 'Aantal Google-reviews', 'text' ],
+		'inhuurprofiel'    => [ 'Link naar inhuurprofiel (pdf)', 'url' ],
+	];
+	$standaard = nk_globaal_standaard();
+	foreach ( $velden as $sleutel => [ $label, $type ] ) {
+		$wpc->add_setting( 'nk_' . $sleutel, [
+			'default'           => $standaard[ $sleutel ],
+			'sanitize_callback' => $type === 'url' ? 'esc_url_raw' : ( $type === 'textarea' ? 'sanitize_textarea_field' : 'sanitize_text_field' ),
+		] );
+		$wpc->add_control( 'nk_' . $sleutel, [
+			'label'   => $label,
+			'section' => 'nk_bedrijf',
+			'type'    => $type,
+		] );
+	}
+
+	$wpc->add_setting( 'nk_portret', [ 'default' => 0, 'sanitize_callback' => 'absint' ] );
+	$wpc->add_control( new WP_Customize_Media_Control( $wpc, 'nk_portret', [
+		'label'     => 'Portret contactpersoon',
+		'section'   => 'nk_bedrijf',
+		'mime_type' => 'image',
+	] ) );
+}, 20 );
+
+add_action( 'wp_enqueue_scripts', function () {
+	$uri = get_template_directory_uri();
+	wp_enqueue_style( 'nk-globaal', $uri . '/assets/css/globaal.css', [ 'nk-layout' ], nk_asset_versie( '/assets/css/globaal.css' ) );
+	wp_enqueue_script( 'nk-globaal', $uri . '/assets/js/globaal.js', [], nk_asset_versie( '/assets/js/globaal.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
+	wp_localize_script( 'nk-globaal', 'nkGlobaal', [
+		'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+		'fout'    => 'Versturen lukte niet. Probeer het opnieuw of bel ' . nk_optie( 'telefoon' ) . '.',
+	] );
+} );
+
+// Aanvraagpaneel onderaan elke pagina (niet in de Elementor-editor zelf).
+add_action( 'wp_footer', function () {
+	get_template_part( 'template-parts/aanvraagpaneel' );
+}, 5 );
+
+// Klasse nk-js zo vroeg mogelijk, zodat het stappenformulier niet eerst helemaal openklapt.
+add_action( 'wp_head', function () {
+	echo "<script>document.documentElement.classList.add('nk-js');</script>\n";
+}, 2 );

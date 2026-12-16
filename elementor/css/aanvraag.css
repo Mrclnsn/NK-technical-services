@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Widget Aanvraag: kop met contactgegevens links, stappenformulier rechts.
+   Container: nk-sectie nk-sectie--donker. Formulierstijl staat in assets/css/globaal.css.
+   ========================================================================== */
+
+.nk-aanvraagblok {
+  display: flex;
+  align-items: center;
+  gap: 96px;
+  color: var(--nk-on-antraciet);
+}
+
+.nk-aanvraagblok__kop {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-4);
+}
+.nk-aanvraagblok .nk-label { color: var(--nk-rood-tekst-donker); }
+.nk-aanvraagblok__titel { color: var(--nk-on-antraciet); }
+.nk-aanvraagblok__titel-kort { display: none; }
+.nk-aanvraagblok__intro { color: var(--nk-on-antraciet-gedempt); }
+
+.nk-aanvraagblok__contact {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-6);
+  padding-top: var(--nk-space-4);
+}
+.nk-aanvraagblok__portret {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+}
+.nk-aanvraagblok__portret .nk-beeld--leeg { min-height: 0; height: 100%; background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+.nk-aanvraagblok__gegevens { display: flex; flex-direction: column; gap: var(--nk-space-1); min-width: 0; }
+.nk-aanvraagblok__naam { font-weight: 600; font-size: 17px; line-height: 1.6; }
+.nk-aanvraagblok__tel {
+  font-family: var(--nk-font-kop);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--nk-on-antraciet);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nk-aanvraagblok__mail {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-on-antraciet-gedempt);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.nk-aanvraagblok__tel:hover,
+.nk-aanvraagblok__mail:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.nk-aanvraagblok__formulier { flex: 0 0 560px; max-width: 100%; }
+.nk-aanvraagblok .nk-aanvraag--blok { border: 0; }
+
+@media (max-width: 1180px) {
+  .nk-aanvraagblok { gap: 56px; }
+  .nk-aanvraagblok__formulier { flex-basis: 520px; }
+}
+
+/* Tablet en mobiel: kop, formulier, telefoonnummer onder elkaar. */
+@media (max-width: 1024px) {
+  .nk-aanvraagblok { flex-direction: column; align-items: stretch; gap: var(--nk-space-6); }
+  .nk-aanvraagblok__kop { display: contents; }
+  .nk-aanvraagblok__kop > * { order: 1; }
+  .nk-aanvraagblok__formulier { order: 2; flex-basis: auto; }
+  .nk-aanvraagblok__contact { order: 3; padding-top: 0; }
+  .nk-aanvraagblok .nk-label { margin-bottom: calc(var(--nk-space-2) * -1); }
+}
+
+@media (max-width: 768px) {
+  .nk-aanvraagblok__titel-lang { display: none; }
+  .nk-aanvraagblok__titel-kort { display: inline; }
+  .nk-aanvraagblok__portret,
+  .nk-aanvraagblok__naam,
+  .nk-aanvraagblok__mail { display: none; }
+  .nk-aanvraagblok__tel { font-size: 36px; }
+}

@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Widget Contactformulier: formulier links, contactkaart rechts.
+   Velden, upload en melding: assets/css/globaal.css.
+   ========================================================================== */
+
+.nk-contactblok {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nk-space-12);
+}
+
+.nk-contactformulier {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--nk-space-12);
+  border: 1px solid var(--nk-border);
+  border-radius: 4px;
+  background: var(--nk-surface);
+  color: var(--nk-ink);
+}
+.nk-contactformulier__velden { display: flex; flex-direction: column; gap: var(--nk-space-6); }
+.nk-contactformulier .nk-velden-rij { gap: var(--nk-space-6); }
+.nk-contactformulier__titel {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--nk-ink);
+}
+.nk-contactformulier__intro { color: var(--nk-ink-gedempt); }
+.nk-contactformulier__verzenden { display: flex; align-items: center; gap: var(--nk-space-6); }
+.nk-contactformulier__privacy { flex: 1; font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
+.nk-contactformulier .nk-btn[disabled] { opacity: .6; cursor: progress; }
+
+.nk-contactkaart {
+  flex: 0 0 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-6);
+  padding: 40px;
+  border-radius: 4px;
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+}
+.nk-contactkaart__portret { height: 320px; overflow: hidden; }
+.nk-contactkaart__portret .nk-beeld--leeg { height: 100%; background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+.nk-contactkaart__naam {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+.nk-contactkaart__sub { margin-top: var(--nk-space-1); color: var(--nk-on-antraciet-gedempt); }
+.nk-contactkaart__lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--nk-space-6); }
+.nk-contactkaart__lijst li,
+.nk-contactkaart__lijst a {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-4);
+  font-weight: 600;
+  color: var(--nk-on-antraciet);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.nk-contactkaart__lijst a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.nk-contactkaart__bereikbaar { font-size: 14px; line-height: 1.5; color: var(--nk-on-antraciet-gedempt); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-contactformulier { animation: nk-contact-op .5s ease-out both; }
+  .nk-contactkaart { animation: nk-contact-links .5s ease-out .1s both; }
+}
+@keyframes nk-contact-op { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes nk-contact-links { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1024px) {
+  .nk-contactblok { flex-direction: column; align-items: stretch; gap: var(--nk-space-8); }
+  .nk-contactkaart { flex-basis: auto; }
+}
+
+@media (max-width: 768px) {
+  .nk-contactformulier { padding: var(--nk-space-6); }
+  .nk-contactformulier .nk-velden-rij { grid-template-columns: 1fr; }
+  .nk-contactformulier__verzenden { flex-direction: column; align-items: flex-start; gap: var(--nk-space-4); }
+  .nk-contactkaart { padding: var(--nk-space-6); }
+  .nk-contactkaart__portret { height: auto; aspect-ratio: 1; }
+}
