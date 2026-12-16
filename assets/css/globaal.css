@@ -246,17 +246,6 @@ html.nk-scroll-vast body { overflow: hidden; }
   flex-direction: column;
   align-items: flex-end;
   gap: var(--nk-space-6);
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
-.nk-whatsapp.is-zichtbaar,
-.nk-whatsapp.is-open {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
 }
 
 .nk-whatsapp__knop {
@@ -371,9 +360,6 @@ html.nk-scroll-vast body { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nk-whatsapp { transition: opacity .3s ease-out, transform .3s ease-out, visibility 0s linear .3s; }
-  .nk-whatsapp.is-zichtbaar,
-  .nk-whatsapp.is-open { transition: opacity .3s ease-out, transform .3s ease-out, visibility 0s; }
   .nk-whatsapp__tooltip { transition: opacity .2s, transform .2s; }
   .nk-whatsapp__kaart:not([hidden]) { animation: nk-omhoog .3s ease-out; }
 }

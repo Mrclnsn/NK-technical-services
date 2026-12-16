@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 function nk_globaal_standaard(): array {
 	return [
 		'contactpersoon'  => 'Nick Kremer',
-		'beschikbaarheid' => 'Beschikbaar · deze week nog ruimte',
+		'beschikbaarheid' => '', // Leeg = geen label in het mobiele menu (wens van de klant).
 		'portret'         => 0,
 		'whatsapp_tekst'  => 'Hoi Nick, ik heb een vraag over een klus.',
 		'whatsapp_sub'    => 'Meestal binnen een uur antwoord',

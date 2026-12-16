@@ -65,9 +65,12 @@
 .nk-vragen__binnen { min-height: 0; overflow: hidden; }
 .nk-vragen__antwoord {
   padding-bottom: var(--nk-space-6);
-  margin-top: calc(-1 * var(--nk-space-3));
   color: var(--nk-ink-gedempt);
 }
+/* Open: minder ruimte onder de vraag, zodat het antwoord er dichter onder staat.
+   Niet met een negatieve marge op het antwoord: .nk-vragen__binnen heeft
+   overflow: hidden en knipt dan de bovenkant van de eerste regel af. */
+.is-open > .nk-vragen__vraag .nk-vragen__knop { padding-bottom: var(--nk-space-3); }
 
 @media (prefers-reduced-motion: no-preference) {
   .nk-vragen__paneel {
@@ -77,6 +80,7 @@
     transition: grid-template-rows .3s ease-out, visibility 0s linear 0s;
   }
   .nk-vragen__icoon .nk-icoon { transition: transform .3s ease-out, opacity .3s ease-out; }
+  .nk-vragen__knop { transition: padding-bottom .3s ease-out; }
 }
 
 @media (max-width: 1024px) {
