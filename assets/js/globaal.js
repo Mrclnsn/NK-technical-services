@@ -452,9 +452,9 @@
     }
   });
 
-  // Enter in een tekstveld van stap 1 of 2: naar de volgende stap in plaats van versturen.
+  // Enter in een invoerveld (geen knop) van stap 1 of 2: naar de volgende stap in plaats van versturen.
   doc.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key !== 'Enter' || !e.target.matches('input:not([type=button]):not([type=submit]):not([type=reset]):not([type=file])')) return;
     var form = e.target.form;
     if (!form || !form.hasAttribute('data-nk-stappen')) return;
     var stap = huidigeStap(form);
@@ -583,6 +583,7 @@
   var paneel = doc.querySelector('[data-nk-paneel]');
   var paneelOpener = null;
   var paneelOpen = false;
+  var sluitTimer = null; // loopt tijdens de sluitanimatie
 
   function sluitPaneel() {
     if (!paneelOpen) return;
@@ -599,7 +600,10 @@
     }
     paneel.classList.remove('is-open');
     paneel.classList.add('is-sluiten');
-    setTimeout(klaar, 260);
+    sluitTimer = setTimeout(function () {
+      sluitTimer = null;
+      klaar();
+    }, 260);
   }
 
   function openPaneel(keuze, opener) {
@@ -627,7 +631,13 @@
       paneel.hidden = false;
       paneel.classList.remove('is-sluiten');
       paneel.classList.add('is-open');
-      zetScrollVast(true);
+      // Opnieuw geopend tijdens de sluitanimatie: sluiten afbreken, de scroll staat nog vast.
+      if (sluitTimer) {
+        clearTimeout(sluitTimer);
+        sluitTimer = null;
+      } else {
+        zetScrollVast(true);
+      }
     }
 
     var stap = form && form.querySelector('[data-nk-stap].is-actief .nk-aanvraag__kop');
