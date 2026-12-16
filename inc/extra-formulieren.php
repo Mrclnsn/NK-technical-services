@@ -23,6 +23,8 @@ function nk_aanvraag_keuzes(): array {
 		'gepland-onderhoud' => [ 'Gepland onderhoud', 'Mechanisch, rotating' ],
 		'onderhoudsstop'    => [ 'Onderhoudsstop', 'Voorman of coördinatie' ],
 		'laswerk'           => [ 'Laswerk', 'PE volgens NTA 8776' ],
+		// Afvangoptie: met een eigen omschrijving (veld "anders").
+		'anders'            => [ 'Anders, namelijk…', 'Iets wat er niet tussen staat' ],
 	];
 }
 
@@ -194,7 +196,7 @@ function nk_aanvraag_formulier( array $opties = [] ): string {
 			<<?php echo $kop; ?> class="nk-aanvraag__kop" id="<?php echo esc_attr( $id ); ?>-kop-1" tabindex="-1">Waar loop je tegenaan?</<?php echo $kop; ?>>
 			<div class="nk-keuzes" role="radiogroup" aria-labelledby="<?php echo esc_attr( $id ); ?>-kop-1" aria-describedby="<?php echo esc_attr( $id ); ?>-keuze-fout">
 				<?php foreach ( $keuzes as $sleutel => [ $titel, $sub ] ) : ?>
-					<label class="nk-keuze">
+					<label class="nk-keuze<?php echo $sleutel === 'anders' ? ' nk-keuze--anders' : ''; ?>">
 						<input type="radio" name="keuze" value="<?php echo esc_attr( $sleutel ); ?>" data-titel="<?php echo esc_attr( $titel ); ?>"<?php checked( $gekozen, $sleutel ); ?> required>
 						<span class="nk-keuze__radio" aria-hidden="true"></span>
 						<span class="nk-keuze__tekst">
@@ -205,6 +207,12 @@ function nk_aanvraag_formulier( array $opties = [] ): string {
 				<?php endforeach; ?>
 			</div>
 			<?php echo nk_veld_fout( $id . '-keuze', $fouten, 'keuze' ); ?>
+
+			<div class="nk-veld nk-aanvraag__anders" data-nk-anders>
+				<label class="nk-veld__label" for="<?php echo esc_attr( $id ); ?>-anders">Wat speelt er?</label>
+				<input class="nk-veld__invoer" type="text" name="anders" maxlength="120" value="<?php echo esc_attr( $waarde( 'anders' ) ); ?>" placeholder="Bijv. hydrauliek lekt of montage nieuwe machine"<?php echo nk_veld_attrs( $id . '-anders', $fouten, 'anders' ); ?>>
+				<?php echo nk_veld_fout( $id . '-anders', $fouten, 'anders' ); ?>
+			</div>
 
 			<div class="nk-veld">
 				<label class="nk-upload">
@@ -691,6 +699,7 @@ function nk_verwerk_formulier(): void {
 		$keuzes  = nk_aanvraag_keuzes();
 		$waarden = [
 			'keuze'        => nk_aanvraag_keuze_sleutel( nk_veld( 'keuze' ) ),
+			'anders'       => mb_substr( nk_veld( 'anders' ), 0, 120 ),
 			'locatie'      => nk_veld( 'locatie' ),
 			'wanneer'      => nk_veld( 'wanneer' ),
 			'waar'         => nk_veld( 'waar' ),
@@ -713,6 +722,11 @@ function nk_verwerk_formulier(): void {
 
 		if ( $waarden['keuze'] === '' ) {
 			$fouten['keuze'] = 'Kies wat er speelt.';
+		} elseif ( $waarden['keuze'] === 'anders' && $waarden['anders'] === '' ) {
+			$fouten['anders'] = 'Vertel kort wat er speelt.';
+		}
+		if ( $waarden['keuze'] !== 'anders' ) {
+			$waarden['anders'] = '';
 		}
 		if ( $waarden['locatie'] === '' ) {
 			$fouten['locatie'] = 'Vul de plaats of locatie in.';
@@ -779,7 +793,7 @@ function nk_verwerk_formulier(): void {
 
 	// Opslaan.
 	if ( $formulier === 'aanvraag' ) {
-		$keuze_titel = $keuzes[ $waarden['keuze'] ][0];
+		$keuze_titel = $waarden['keuze'] === 'anders' ? 'Anders: ' . $waarden['anders'] : $keuzes[ $waarden['keuze'] ][0];
 		$titel       = $keuze_titel . ' · ' . ( $waarden['naam'] ?: $waarden['telefoon'] );
 		$velden      = [
 			'Wat speelt er'     => $keuze_titel,

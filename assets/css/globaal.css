@@ -628,6 +628,10 @@ html.nk-scroll-vast body { overflow: hidden; }
 .nk-keuze__tekst { display: flex; flex-direction: column; min-width: 0; }
 .nk-keuze__titel { font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--nk-ink); }
 .nk-keuze__sub { font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
+/* Afvangoptie over de volle breedte; het tekstveld verschijnt pas als hij gekozen is. */
+.nk-keuze--anders { grid-column: 1 / -1; }
+.nk-aanvraag__anders { display: none; }
+.nk-aanvraag:has([name="keuze"][value="anders"]:checked) .nk-aanvraag__anders { display: flex; }
 
 /* Keuzechip (enkelvoudige keuze) */
 .nk-chips { display: flex; flex-direction: column; gap: var(--nk-space-2); }
