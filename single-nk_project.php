@@ -87,6 +87,16 @@ while ( have_posts() ) :
 		</section>
 	<?php endif; ?>
 
+	<?php $fotoblok = nk_project_fotos( $p ); ?>
+	<?php if ( $fotoblok !== '' ) : ?>
+		<section class="nk-sectie">
+			<div class="container nk-project__fotos">
+				<?php echo nk_sectiekop( 'In beeld', 'Foto\'s van het werk' ); // phpcs:ignore ?>
+				<?php echo $fotoblok; // phpcs:ignore WordPress.Security.EscapeOutput -- in nk_project_fotos() ge-escaped. ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
 	<?php if ( $meer ) : ?>
 		<section class="nk-sectie nk-sectie--alt">
 			<div class="container">

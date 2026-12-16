@@ -37,6 +37,60 @@
     });
   });
 
+  // Foto's van het werk: meerdere kiezen, slepen voor de volgorde, verwijderen.
+  var fotos = document.querySelector('[data-nk-fotos]');
+  if (fotos) {
+    var fLijst = fotos.querySelector('[data-nk-fotos-lijst]');
+    var fIds = fotos.querySelector('[data-nk-fotos-ids]');
+    var fKader = null;
+
+    var bewaar = function () {
+      fIds.value = Array.prototype.map.call(fLijst.children, function (li) { return li.getAttribute('data-id'); }).join(',');
+    };
+
+    var voegToe = function (foto) {
+      if (fLijst.querySelector('[data-id="' + foto.id + '"]')) return;
+      var maat = (foto.sizes && (foto.sizes.thumbnail || foto.sizes.medium)) || foto;
+      var li = document.createElement('li');
+      li.setAttribute('data-id', foto.id);
+      var img = document.createElement('img');
+      img.src = maat.url;
+      img.alt = '';
+      var weg = document.createElement('button');
+      weg.type = 'button';
+      weg.className = 'nk-p-fotos__weg';
+      weg.setAttribute('aria-label', 'Foto verwijderen');
+      weg.setAttribute('data-nk-fotos-weg', '');
+      weg.textContent = '\u00d7';
+      li.appendChild(img);
+      li.appendChild(weg);
+      fLijst.appendChild(li);
+    };
+
+    fotos.querySelector('[data-nk-fotos-kies]').addEventListener('click', function () {
+      if (!window.wp || !wp.media) return;
+      if (!fKader) {
+        fKader = wp.media({ title: "Foto's toevoegen", button: { text: 'Toevoegen' }, library: { type: 'image' }, multiple: 'add' });
+        fKader.on('select', function () {
+          fKader.state().get('selection').each(function (m) { voegToe(m.toJSON()); });
+          bewaar();
+        });
+      }
+      fKader.open();
+    });
+
+    fLijst.addEventListener('click', function (e) {
+      var knop = e.target.closest('[data-nk-fotos-weg]');
+      if (!knop) return;
+      knop.parentNode.remove();
+      bewaar();
+    });
+
+    if (window.jQuery && jQuery.fn.sortable) {
+      jQuery(fLijst).sortable({ placeholder: 'nk-p-fotos__plek', tolerance: 'pointer', update: bewaar });
+    }
+  }
+
   // Plek op de kaart: volgt uit de plaats; klikken op de kaart = zelf kiezen.
   var kaart = document.querySelector('[data-nk-kaart]');
   if (!kaart) return;

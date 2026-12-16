@@ -78,6 +78,7 @@ function nk_project_velden(): array {
 		'intro'      => [ 'Korte omschrijving', 'tekstvak' ],
 		'voor'       => [ 'Foto voor', 'beeld' ],
 		'na'         => [ 'Foto na', 'beeld' ],
+		'fotos'      => [ 'Foto\'s van het werk', 'fotos' ],
 		'voor_na'    => [ 'Voor-en-na-project', 'vinkje' ],
 		'quote'      => [ 'Quote van de klant', 'tekstvak' ],
 		'quote_bron' => [ 'Van wie is de quote', 'tekst' ],
@@ -121,6 +122,7 @@ function nk_project( $post ): array {
 		'foto'       => (int) get_post_thumbnail_id( $id ),
 		'voor'       => (int) $v( 'voor' ),
 		'na'         => (int) $v( 'na' ),
+		'fotos'      => array_values( array_filter( array_map( 'intval', (array) ( $v( 'fotos' ) ?: [] ) ), 'wp_attachment_is_image' ) ),
 		'voor_na'    => (bool) $v( 'voor_na' ),
 		'quote'      => (string) $v( 'quote' ),
 		'quote_bron' => (string) $v( 'quote_bron' ),
@@ -136,7 +138,7 @@ function nk_project_normaliseer( array $p ): array {
 	$p = array_merge( [
 		'id' => 0, 'titel' => '', 'url' => '', 'link' => '', 'werkgebied' => 'onshore', 'dienst' => '',
 		'klant' => '', 'plaats' => '', 'jaar' => '', 'duur' => '', 'intro' => '', 'foto' => 0,
-		'voor' => 0, 'na' => 0, 'voor_na' => false, 'quote' => '', 'quote_bron' => '',
+		'voor' => 0, 'na' => 0, 'fotos' => [], 'voor_na' => false, 'quote' => '', 'quote_bron' => '',
 		'voor_alt' => '', 'na_alt' => '', 'x' => '', 'y' => '', 'kaart_naam' => '', 'cijfers' => [], 'tags' => null, 'meta' => null, 'case_meta' => null,
 	], $p );
 
@@ -407,7 +409,55 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 	wp_enqueue_style( 'nk-project', $uri . '/assets/css/project.css', [ 'nk-paginakop' ], nk_asset_versie( '/assets/css/project.css' ) );
 	wp_enqueue_script( 'nk-uitgelichte-case', $uri . '/elementor/js/uitgelichte-case.js', [], nk_asset_versie( '/elementor/js/uitgelichte-case.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
+	wp_enqueue_script( 'nk-project-fotos', $uri . '/assets/js/project-fotos.js', [], nk_asset_versie( '/assets/js/project-fotos.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
 }, 20 );
+
+/**
+ * Fotoblok voor de projectpagina. Rijen vullen precies de breedte en elke foto houdt
+ * zijn eigen verhouding (niets bijgesneden): elk item groeit naar verhouding van zijn
+ * breedte/hoogte. Klik opent de foto groot (assets/js/project-fotos.js).
+ */
+function nk_project_fotos( array $p ): string {
+	$fotos = [];
+	foreach ( $p['fotos'] as $id ) {
+		$meta = wp_get_attachment_metadata( $id );
+		$groot = wp_get_attachment_image_src( $id, '2048x2048' ) ?: wp_get_attachment_image_src( $id, 'full' );
+		if ( ! is_array( $meta ) || empty( $meta['width'] ) || empty( $meta['height'] ) || ! $groot ) {
+			continue;
+		}
+		$fotos[] = [ $id, round( $meta['width'] / $meta['height'], 4 ), $groot[0] ];
+	}
+	if ( ! $fotos ) {
+		return '';
+	}
+	ob_start();
+	?>
+	<ul class="nk-fotos" data-nk-fotos>
+		<?php foreach ( $fotos as $i => [ $id, $r, $groot ] ) :
+			$alt     = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ?: sprintf( '%s, foto %d', $p['titel'], $i + 1 );
+			$bijschrift = trim( (string) wp_get_attachment_caption( $id ) );
+			?>
+			<li class="nk-fotos__item" style="--r: <?php echo esc_attr( (string) $r ); ?>">
+				<a class="nk-fotos__link" href="<?php echo esc_url( $groot ); ?>" data-nk-foto data-bijschrift="<?php echo esc_attr( $bijschrift ); ?>">
+					<?php echo wp_get_attachment_image( $id, 'medium_large', false, [ 'class' => 'nk-fotos__beeld', 'alt' => $alt, 'loading' => 'lazy', 'sizes' => '(max-width: 600px) 100vw, 50vw' ] ); ?>
+				</a>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+	<dialog class="nk-fotobox" aria-label="Foto's van het project" data-nk-fotobox>
+		<figure class="nk-fotobox__figuur">
+			<img class="nk-fotobox__beeld" src="" alt="" data-nk-fotobox-beeld>
+			<figcaption class="nk-fotobox__onder"><span data-nk-fotobox-bijschrift></span><span class="nk-fotobox__teller" data-nk-fotobox-teller></span></figcaption>
+		</figure>
+		<button type="button" class="nk-fotobox__knop nk-fotobox__knop--sluit" aria-label="Sluiten" data-nk-fotobox-sluit><?php echo nk_icoon( 'sluiten', 24 ); // phpcs:ignore ?></button>
+		<?php if ( count( $fotos ) > 1 ) : ?>
+			<button type="button" class="nk-fotobox__knop nk-fotobox__knop--vorige" aria-label="Vorige foto" data-nk-fotobox-vorige><?php echo nk_icoon( 'chevron-links', 28 ); // phpcs:ignore ?></button>
+			<button type="button" class="nk-fotobox__knop nk-fotobox__knop--volgende" aria-label="Volgende foto" data-nk-fotobox-volgende><?php echo nk_icoon( 'chevron-rechts', 28 ); // phpcs:ignore ?></button>
+		<?php endif; ?>
+	</dialog>
+	<?php
+	return (string) ob_get_clean();
+}
 
 /* --------------------------------------------------------------------------
    Beheer: velden, opslaan en kolommen
@@ -457,6 +507,12 @@ function nk_project_metabox( WP_Post $post ): void {
 	<style>
 		.nk-p-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 24px; }
 		.nk-p-rij[hidden] { display: none; }
+		.nk-p-fotos__lijst { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; padding: 0; list-style: none; }
+		.nk-p-fotos__lijst:empty { display: none; }
+		.nk-p-fotos__lijst li { position: relative; width: 96px; height: 96px; margin: 0; cursor: move; background: #f0f0f1; }
+		.nk-p-fotos__lijst img { display: block; width: 100%; height: 100%; object-fit: cover; }
+		.nk-p-fotos__weg { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 16px; line-height: 24px; cursor: pointer; }
+		.nk-p-fotos__plek { width: 96px; height: 96px; border: 2px dashed #8c8f94; box-sizing: border-box; }
 		.nk-p-kop { margin: 24px 0 4px; padding-top: 16px; border-top: 1px solid #dcdcde; font-size: 14px; }
 		.nk-p-kop:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 		.nk-p-beeld { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 12px 0; }
@@ -496,6 +552,19 @@ function nk_project_metabox( WP_Post $post ): void {
 	</div>
 	<p class="description">Twee foto's vanaf hetzelfde standpunt. Met beide foto's krijgt de projectpagina een schuif om te vergelijken.</p>
 
+	<h3 class="nk-p-kop">Foto's van het werk</h3>
+	<?php $fotos = array_filter( array_map( 'intval', (array) ( $v( 'fotos' ) ?: [] ) ) ); ?>
+	<div class="nk-p-fotos" data-nk-fotos>
+		<ul class="nk-p-fotos__lijst" data-nk-fotos-lijst>
+			<?php foreach ( $fotos as $foto ) : ?>
+				<li data-id="<?php echo esc_attr( (string) $foto ); ?>"><?php echo wp_get_attachment_image( $foto, 'thumbnail' ); ?><button type="button" class="nk-p-fotos__weg" aria-label="Foto verwijderen" data-nk-fotos-weg>&times;</button></li>
+			<?php endforeach; ?>
+		</ul>
+		<input type="hidden" name="nk_project[fotos]" value="<?php echo esc_attr( implode( ',', $fotos ) ); ?>" data-nk-fotos-ids>
+		<button type="button" class="button" data-nk-fotos-kies>Foto's toevoegen</button>
+		<p class="description">Kies er meerdere tegelijk. Sleep om de volgorde te veranderen. Ze komen als fotoblok op de projectpagina; staande en liggende foto's worden niet bijgesneden. Een bijschrift uit de mediabibliotheek komt onder de grote foto.</p>
+	</div>
+
 	<h3 class="nk-p-kop">Resultaten en quote</h3>
 	<table class="nk-p-cijfers">
 		<tr><th align="left">Cijfer</th><th align="left">Omschrijving</th></tr>
@@ -531,7 +600,7 @@ add_action( 'admin_enqueue_scripts', function ( string $hook ) {
 		return;
 	}
 	wp_enqueue_media();
-	wp_enqueue_script( 'nk-project-beheer', get_template_directory_uri() . '/assets/js/project-beheer.js', [], nk_asset_versie( '/assets/js/project-beheer.js' ), true );
+	wp_enqueue_script( 'nk-project-beheer', get_template_directory_uri() . '/assets/js/project-beheer.js', [ 'jquery-ui-sortable' ], nk_asset_versie( '/assets/js/project-beheer.js' ), true );
 } );
 
 add_action( 'save_post_nk_project', function ( int $id ) {
@@ -553,6 +622,9 @@ add_action( 'save_post_nk_project', function ( int $id ) {
 				break;
 			case 'beeld':
 				$waarde = absint( $ruw ) ?: '';
+				break;
+			case 'fotos':
+				$waarde = array_values( array_unique( array_filter( array_map( 'absint', explode( ',', (string) $ruw ) ) ) ) );
 				break;
 			case 'vinkje':
 				$waarde = $ruw ? '1' : '';
