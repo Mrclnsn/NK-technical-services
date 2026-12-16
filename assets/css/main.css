@@ -51,6 +51,8 @@
 
   /* Hoogte van de vaste kop (topbar + header), voor ankers en de ruimte bovenaan. */
   --nk-kop-hoogte: 141px;
+  /* Hoogte zodra er gescrold is (topbar weg, header 80px): voor ankers en sticky onderdelen. */
+  --nk-kop-gescrold: 81px;
 }
 
 @media (max-width: 1024px) {
@@ -67,8 +69,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  overflow-x: clip; /* vangnet tegen horizontaal scrollen; geen sticky in dit thema */
-  scroll-padding-top: var(--nk-kop-hoogte);
+  overflow-x: clip; /* vangnet tegen horizontaal scrollen; clip (niet hidden) zodat sticky blijft werken */
+  scroll-padding-top: var(--nk-kop-gescrold); /* bij een sprong is de kop altijd al compact */
 }
 
 body {
