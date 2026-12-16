@@ -69,8 +69,9 @@ class NK_Widget_Cta extends \Elementor\Widget_Base {
 		] );
 		$this->add_control( 'beeld', [
 			'label'   => 'Foto',
-			'type'    => \Elementor\Controls_Manager::MEDIA,
-			'default' => [ 'url' => '' ],
+			'type'        => \Elementor\Controls_Manager::MEDIA,
+			'default'     => [ 'url' => '' ],
+			'description' => 'Leeg laten: het portret uit Bedrijfsgegevens (Weergave > Customizer).',
 		] );
 		$this->add_control( 'beeld_alt', [
 			'label'       => 'Omschrijving (alt-tekst)',
@@ -89,7 +90,7 @@ class NK_Widget_Cta extends \Elementor\Widget_Base {
 		?>
 		<div class="nk-cta nk-cta--<?php echo $donker ? 'antraciet' : 'licht'; ?>">
 			<div class="nk-cta__beeld">
-				<?php echo nk_beeld( $s['beeld'] ?? [], 'large', '', (string) ( $s['beeld_alt'] ?? '' ) ); // phpcs:ignore ?>
+				<?php echo nk_portret( '', 'large', $s['beeld'] ?? [], (string) ( $s['beeld_alt'] ?? '' ) ); // phpcs:ignore ?>
 			</div>
 			<div class="nk-cta__tekst">
 				<?php

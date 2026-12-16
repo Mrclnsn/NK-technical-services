@@ -36,7 +36,7 @@ class NK_Widget_Aanvraag extends \Elementor\Widget_Base {
 			'label' => 'Contactpersoon',
 			'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
 		] );
-		$this->add_control( 'portret', [ 'label' => 'Portret', 'type' => \Elementor\Controls_Manager::MEDIA ] );
+		$this->add_control( 'portret', [ 'label' => 'Portret', 'type' => \Elementor\Controls_Manager::MEDIA, 'description' => 'Leeg laten: het portret uit Bedrijfsgegevens (Weergave > Customizer).' ] );
 		$this->add_control( 'naam', [ 'label' => 'Naam', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Nick Kremer' ] );
 		$this->add_control( 'toon_email', [ 'label' => 'E-mailadres tonen', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$this->add_control( 'contact_uitleg', [
@@ -68,7 +68,7 @@ class NK_Widget_Aanvraag extends \Elementor\Widget_Base {
 				<?php if ( $s['intro'] ) : ?><p class="nk-intro nk-aanvraagblok__intro"><?php echo esc_html( $s['intro'] ); ?></p><?php endif; ?>
 
 				<div class="nk-aanvraagblok__contact">
-					<div class="nk-aanvraagblok__portret"><?php echo nk_beeld( $s['portret'] ?? [], 'thumbnail', '', $s['naam'] ); ?></div>
+					<div class="nk-aanvraagblok__portret"><?php echo nk_portret( '', 'medium', $s['portret'] ?? [], (string) $s['naam'] ); ?></div>
 					<div class="nk-aanvraagblok__gegevens">
 						<?php if ( $s['naam'] ) : ?><p class="nk-aanvraagblok__naam"><?php echo esc_html( $s['naam'] ); ?></p><?php endif; ?>
 						<a class="nk-aanvraagblok__tel" href="<?php echo esc_url( nk_tel_href() ); ?>"><?php echo esc_html( nk_optie( 'telefoon' ) ); ?></a>

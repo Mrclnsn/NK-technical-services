@@ -37,9 +37,24 @@ function nk_voornaam(): string {
 	return $naam === '' ? '' : strtok( $naam, ' ' );
 }
 
-// Portret van de contactpersoon: gekozen afbeelding of een lege placeholder.
-function nk_portret( string $klasse = '', string $grootte = 'thumbnail' ): string {
-	return nk_beeld( (int) nk_globaal_optie( 'portret' ), $grootte, $klasse, nk_globaal_optie( 'contactpersoon' ) );
+// Portret van de contactpersoon. Een eigen foto uit een widget ($media) gaat voor; is die leeg,
+// dan het portret uit Bedrijfsgegevens (Customizer), anders een lege placeholder.
+function nk_portret( string $klasse = '', string $grootte = 'thumbnail', $media = null, string $alt = '' ): string {
+	$alt = $alt !== '' ? $alt : nk_globaal_optie( 'contactpersoon' );
+	if ( nk_heeft_beeld( $media ) ) {
+		return nk_beeld( $media, $grootte, $klasse, $alt );
+	}
+	return nk_beeld( (int) nk_globaal_optie( 'portret' ), $grootte, $klasse, $alt );
+}
+
+// Of een Elementor-mediaveld (of id) echt een afbeelding bevat (niet de standaard placeholder).
+function nk_heeft_beeld( $media ): bool {
+	if ( is_array( $media ) ) {
+		if ( ! empty( $media['id'] ) ) return true;
+		$url = (string) ( $media['url'] ?? '' );
+		return $url !== '' && ! str_contains( $url, 'placeholder.png' );
+	}
+	return (int) $media > 0;
 }
 
 // Beschikbaarheidslabel met groene stip. $thema: donker of licht.
