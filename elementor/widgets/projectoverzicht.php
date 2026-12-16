@@ -285,8 +285,8 @@ class NK_Widget_Projectoverzicht extends \Elementor\Widget_Base {
 					?>
 					<article class="nk-projectoverzicht__uitgelicht" data-nk-filter-item data-nk-vast data-categorieen="<?php echo esc_attr( $uit_gebied . ( $uit['voor_na'] ? ' voor-en-na' : '' ) ); ?>">
 						<div class="nk-voorna" style="--nk-voorna-pos: 50%;">
-							<div class="nk-voorna__na"><?php echo nk_beeld( $uit['na'], 'large', '', trim( $s['uit_label_na'] . ': ' . $uit['titel'], ': ' ) ); // phpcs:ignore ?></div>
-							<div class="nk-voorna__voor"><?php echo nk_beeld( $uit['voor'], 'large', '', trim( $s['uit_label_voor'] . ': ' . $uit['titel'], ': ' ) ); // phpcs:ignore ?></div>
+							<div class="nk-voorna__na"><?php echo nk_voorna_beeld( $uit['na'], trim( $s['uit_label_na'] . ': ' . $uit['titel'], ': ' ) ); // phpcs:ignore ?></div>
+							<div class="nk-voorna__voor"><?php echo nk_voorna_beeld( $uit['voor'], trim( $s['uit_label_voor'] . ': ' . $uit['titel'], ': ' ) ); // phpcs:ignore ?></div>
 							<span class="nk-voorna__lijn" aria-hidden="true"></span>
 							<input class="nk-voorna__schuif" type="range" min="0" max="100" step="1" value="50" aria-label="<?php echo esc_attr( sprintf( 'Vergelijk %s en %s', strtolower( (string) $s['uit_label_voor'] ), strtolower( (string) $s['uit_label_na'] ) ) ); ?>" aria-valuetext="50%">
 							<span class="nk-voorna__greep" aria-hidden="true"><?php echo nk_icoon( 'schuif', 24 ); // phpcs:ignore ?></span>
