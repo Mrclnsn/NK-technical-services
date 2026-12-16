@@ -33,18 +33,18 @@ function nk_diensten(): array {
 			'titel'    => 'Onshore',
 			'icoon'    => 'onshore',
 			'diensten' => [
-				[ 'titel' => 'Voorman', 'pad' => 'diensten/voorman', 'kort' => 'Ploeg aansturen, veilig en op tijd klaar' ],
-				[ 'titel' => 'Projectleiding', 'pad' => 'diensten/projectleiding', 'kort' => 'Planning, mensen, materiaal en budget' ],
-				[ 'titel' => 'Coördinator techniek', 'pad' => 'diensten/coordinator-techniek', 'kort' => 'De schakel bij onderhoud en stops' ],
+				[ 'titel' => 'Voorman', 'pad' => 'diensten/voorman', 'seo' => 'Voorman inhuren voor onderhoud en stops', 'kort' => 'Ploeg aansturen, veilig en op tijd klaar' ],
+				[ 'titel' => 'Projectleiding', 'pad' => 'diensten/projectleiding', 'seo' => 'Projectleider inhuren voor technische projecten', 'kort' => 'Planning, mensen, materiaal en budget' ],
+				[ 'titel' => 'Coördinator techniek', 'pad' => 'diensten/coordinator-techniek', 'seo' => 'Coördinator techniek bij onderhoud en stops', 'kort' => 'De schakel bij onderhoud en stops' ],
 			],
 		],
 		'offshore' => [
 			'titel'    => 'Offshore',
 			'icoon'    => 'offshore',
 			'diensten' => [
-				[ 'titel' => 'WTB- en rotating', 'pad' => 'diensten/wtb-en-rotating', 'kort' => 'Windturbines en roterende apparatuur' ],
-				[ 'titel' => 'PE/NTA lassen', 'pad' => 'diensten/pe-nta-lassen', 'kort' => 'Gecertificeerd PE-laswerk, NTA 8776' ],
-				[ 'titel' => 'Allround mechanisch werk', 'pad' => 'diensten/allround-mechanisch-werk', 'kort' => 'Montage, uitlijnen en reparatie' ],
+				[ 'titel' => 'WTB- en rotating', 'pad' => 'diensten/wtb-en-rotating', 'seo' => 'WTB- en rotating-technicus offshore', 'kort' => 'Windturbines en roterende apparatuur' ],
+				[ 'titel' => 'PE/NTA lassen', 'pad' => 'diensten/pe-nta-lassen', 'seo' => 'PE-lassen volgens NTA 8776', 'kort' => 'Gecertificeerd PE-laswerk, NTA 8776' ],
+				[ 'titel' => 'Allround mechanisch werk', 'pad' => 'diensten/allround-mechanisch-werk', 'seo' => 'Allround monteur voor mechanisch werk', 'kort' => 'Montage, uitlijnen en reparatie' ],
 			],
 		],
 	];
