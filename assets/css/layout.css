@@ -114,7 +114,7 @@
   .nk-header__logo img { width: 58px; height: 52px; }
   .nk-kop.is-gescrold .nk-header__binnen { height: 64px; }
   .nk-kop.is-gescrold .nk-header__logo img { width: 52px; height: 47px; }
-  :root { --nk-kop-hoogte: 77px; }
+  :root { --nk-kop-hoogte: 77px; --nk-kop-gescrold: 65px; }
 
   .nk-header__mobiel {
     display: flex;

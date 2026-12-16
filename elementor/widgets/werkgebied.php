@@ -1,6 +1,8 @@
 <?php
 /**
  * Werkgebied: kop met legenda, kaart van Noord-Nederland en de Noordzee met pins, en projectkaarten.
+ * Desktop (optie "Kaart blijft staan"): de kaart blijft links in beeld terwijl rechts de projecten
+ * voorbij scrollen; het project in beeld wordt op de kaart gemarkeerd.
  * Figma: 99:228, mobiel 101:626, component Projectkaart (38:199).
  * Hoort in een container met de klasse "nk-sectie".
  */
@@ -14,6 +16,7 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 	public function get_icon()       { return 'eicon-google-maps'; }
 	public function get_categories() { return [ 'nk' ]; }
 	public function get_style_depends(): array { return [ 'nk-werkgebied' ]; }
+	public function get_script_depends(): array { return [ 'nk-werkgebied' ]; }
 
 	protected function register_controls(): void {
 		$cm        = \Elementor\Controls_Manager::class;
@@ -191,16 +194,47 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 			'label' => 'Link',
 			'type'  => $cm::URL,
 		] );
+		$kaart->add_control( 'kaart_x', [
+			'label'       => 'Plek op de kaart, van links (%)',
+			'type'        => $cm::NUMBER,
+			'min'         => 0,
+			'max'         => 100,
+			'step'        => 0.1,
+			'description' => 'Leeg laten: geen markering op de kaart. Neem de waarden van een pin over.',
+		] );
+		$kaart->add_control( 'kaart_y', [
+			'label' => 'Plek op de kaart, van boven (%)',
+			'type'  => $cm::NUMBER,
+			'min'   => 0,
+			'max'   => 100,
+			'step'  => 0.1,
+		] );
 		$this->add_control( 'projecten', [
 			'label'       => 'Projectkaarten',
 			'type'        => $cm::REPEATER,
 			'fields'      => $kaart->get_controls(),
 			'title_field' => '{{{ titel }}}',
 			'default'     => [
-				[ 'tags' => 'Onshore · Onderhoudsstop', 'titel' => 'Onderhoudsstop zuivelfabriek', 'meta' => 'Drenthe · 2026 · 3 weken · 40 monteurs', 'link' => $projecten ],
-				[ 'tags' => 'Offshore · WTB en rotating', 'titel' => 'Revisie gearbox windturbine', 'meta' => 'Noordzee · 2026 · 5 dagen', 'link' => $projecten ],
-				[ 'tags' => 'Onshore · PE/NTA lassen', 'titel' => 'Nieuw PE-leidingwerk koelwater', 'meta' => 'Emmen · 2026 · 2 weken', 'link' => $projecten ],
+				[ 'tags' => 'Onshore · Onderhoudsstop', 'titel' => 'Onderhoudsstop zuivelfabriek', 'meta' => 'Drenthe · 2026 · 3 weken · 40 monteurs', 'link' => $projecten, 'kaart_x' => 59.9, 'kaart_y' => 60.5 ],
+				[ 'tags' => 'Offshore · WTB en rotating', 'titel' => 'Revisie gearbox windturbine', 'meta' => 'Noordzee · 2026 · 5 dagen', 'link' => $projecten, 'kaart_x' => 6.9, 'kaart_y' => 29.7 ],
+				[ 'tags' => 'Onshore · PE/NTA lassen', 'titel' => 'Nieuw PE-leidingwerk koelwater', 'meta' => 'Emmen · 2026 · 2 weken', 'link' => $projecten, 'kaart_x' => 83.4, 'kaart_y' => 70.1 ],
 			],
+		] );
+		$this->add_control( 'kaart_mee', [
+			'label'        => 'Kaart blijft staan bij scrollen',
+			'type'         => $cm::SWITCHER,
+			'default'      => 'yes',
+			'return_value' => 'yes',
+			'description'  => 'Op desktop blijft de kaart links in beeld terwijl rechts de projecten voorbij scrollen.',
+		] );
+		$this->add_control( 'scroll_tempo', [
+			'label'       => 'Tempo van de projecten (%)',
+			'type'        => $cm::SLIDER,
+			'size_units'  => [ '%' ],
+			'range'       => [ '%' => [ 'min' => 30, 'max' => 100, 'step' => 5 ] ],
+			'default'     => [ 'unit' => '%', 'size' => 60 ],
+			'description' => '100% beweegt even snel als de pagina; lager is trager.',
+			'condition'   => [ 'kaart_mee' => 'yes' ],
 		] );
 		$this->end_controls_section();
 	}
@@ -216,7 +250,9 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		$s    = $this->get_settings_for_display();
 		$link = $this->link( $s );
 		?>
-		<div class="nk-werkgebied">
+		<?php $mee = ( $s['kaart_mee'] ?? 'yes' ) === 'yes' && ! empty( $s['projecten'] ); ?>
+		<?php $tempo = max( 30, min( 100, (int) ( $s['scroll_tempo']['size'] ?? 60 ) ) ); ?>
+		<div class="nk-werkgebied<?php echo $mee ? ' nk-werkgebied--mee' : ''; ?>" data-nk-werkgebied data-tempo="<?php echo esc_attr( (string) $tempo ); ?>">
 			<div class="nk-werkgebied__boven">
 				<div class="nk-werkgebied__kop">
 					<?php echo nk_sectiekop( (string) $s['label'], (string) $s['titel'], (string) $s['intro'] ); ?>
@@ -252,6 +288,13 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 							<span class="nk-pin__label<?php echo $pin['label_tonen'] === 'yes' ? '' : ' nk-sr-only'; ?>"><?php echo esc_html( $pin['naam'] ); ?></span>
 						</<?php echo $tag; ?>>
 					<?php endforeach; ?>
+					<?php if ( $mee ) : ?>
+						<?php // Markering van het project dat rechts in beeld is (werkgebied.js). ?>
+						<span class="nk-werkgebied__focus" data-nk-focus hidden aria-hidden="true">
+							<span class="nk-werkgebied__focusbol"></span>
+							<span class="nk-werkgebied__focuslabel" data-nk-focus-label></span>
+						</span>
+					<?php endif; ?>
 				</div>
 			</div>
 
@@ -259,7 +302,15 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 				<ul class="nk-werkgebied__projecten">
 					<?php foreach ( $s['projecten'] as $kaart ) : ?>
 						<?php $tag = ! empty( $kaart['link']['url'] ) ? 'a' : 'div'; ?>
-						<li>
+						<?php
+						$kx   = $kaart['kaart_x'] ?? '';
+						$ky   = $kaart['kaart_y'] ?? '';
+						$plek = '';
+						if ( $mee && is_numeric( $kx ) && is_numeric( $ky ) ) {
+							$plek = sprintf( ' data-x="%s" data-y="%s"', esc_attr( (string) max( 0, min( 100, (float) $kx ) ) ), esc_attr( (string) max( 0, min( 100, (float) $ky ) ) ) );
+						}
+						?>
+						<li data-nk-project<?php echo $plek; // phpcs:ignore ?> data-titel="<?php echo esc_attr( $kaart['titel'] ); ?>">
 							<<?php echo $tag; ?> class="nk-projectkaart"<?php echo $tag === 'a' ? nk_link_attrs( $kaart['link'] ) : ''; ?>>
 								<span class="nk-projectkaart__beeld">
 									<?php echo nk_beeld( $kaart['foto'], 'large', '', (string) $kaart['titel'] ); ?>

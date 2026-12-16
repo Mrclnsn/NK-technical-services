@@ -207,3 +207,94 @@ a.nk-projectkaart:hover .nk-projectkaart__titel { text-decoration: underline; te
   .nk-werkgebied__projecten::-webkit-scrollbar { display: none; }
   .nk-werkgebied__projecten > li { flex: 0 0 min(290px, 82%); scroll-snap-align: start; }
 }
+
+/* ---------- Kaart blijft staan, projecten scrollen (desktop) ----------
+   Kop over de volle breedte; daaronder links de kaart (sticky onder de header),
+   rechts de projecten onder elkaar. Zelfde idee als een "pinned" kaart, maar met
+   gewoon CSS sticky: de pagina scrollt normaal door. */
+
+.nk-werkgebied__focus {
+  position: absolute;
+  z-index: 4;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.nk-werkgebied__focus[hidden] { display: none; }
+.nk-werkgebied__focusbol {
+  position: absolute;
+  inset: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--nk-rood);
+  box-shadow: 0 0 0 2px var(--nk-rood);
+}
+.nk-werkgebied__focuslabel {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--nk-space-3));
+  padding: var(--nk-space-1) var(--nk-space-3);
+  background: var(--nk-antraciet);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.nk-werkgebied__focus.is-links .nk-werkgebied__focuslabel { left: auto; right: calc(100% + var(--nk-space-3)); }
+
+@media (min-width: 1025px) {
+  .nk-werkgebied--mee {
+    display: grid;
+    grid-template-columns: minmax(0, 680px) minmax(0, 1fr);
+    column-gap: var(--nk-space-16);
+    row-gap: var(--nk-space-12);
+    align-items: start;
+  }
+  .nk-werkgebied--mee .nk-werkgebied__boven { display: contents; }
+  .nk-werkgebied--mee .nk-werkgebied__kop { grid-column: 1 / -1; }
+  .nk-werkgebied--mee .nk-werkgebied__kaart {
+    grid-column: 1;
+    position: sticky;
+    top: calc(var(--nk-kop-gescrold) + var(--nk-space-8));
+  }
+  .nk-werkgebied--mee .nk-werkgebied__projecten {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nk-space-12);
+  }
+  /* Ruimte onder de laatste kaart, zodat ook die midden in beeld kan komen. */
+  .nk-werkgebied--mee .nk-werkgebied__projecten > li:last-child { padding-bottom: 12vh; }
+
+  /* Tijdens het scrollen spreekt alleen het actieve project; pinlabels zouden het label raken. */
+  .nk-werkgebied--mee.is-scrollmodus .nk-pin:not(.nk-pin--thuisbasis) .nk-pin__label { opacity: 0; }
+  .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart { opacity: .4; }
+  .nk-werkgebied--mee.is-scrollmodus .is-actief .nk-projectkaart,
+  .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart:hover,
+  .nk-werkgebied--mee.is-scrollmodus .nk-projectkaart:focus-visible { opacity: 1; }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .nk-werkgebied--mee { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--nk-space-12); }
+}
+
+/* Laag scherm: kaart past niet onder de header, dan niet laten staan. */
+@media (min-width: 1025px) and (max-height: 700px) {
+  .nk-werkgebied--mee .nk-werkgebied__kaart { position: static; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-werkgebied--mee .nk-projectkaart { transition: opacity .35s ease-out; }
+  .nk-werkgebied__focus { transition: left .45s cubic-bezier(.3, .7, .2, 1), top .45s cubic-bezier(.3, .7, .2, 1); }
+  .nk-werkgebied__focus.is-nieuw::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 2px solid var(--nk-rood);
+    border-radius: 50%;
+    animation: nk-focus-ring 1.2s ease-out 2;
+  }
+  @keyframes nk-focus-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+}
