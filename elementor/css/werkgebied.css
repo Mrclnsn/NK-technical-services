@@ -1,0 +1,209 @@
+/* ==========================================================================
+   NK Werkgebied: kop met legenda, kaart met pins en projectkaarten.
+   ========================================================================== */
+
+.nk-werkgebied { display: flex; flex-direction: column; gap: var(--nk-space-16); }
+
+.nk-werkgebied__boven {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 680px;
+  align-items: center;
+  gap: var(--nk-space-16);
+}
+
+.nk-werkgebied__kop { display: flex; flex-direction: column; align-items: flex-start; gap: var(--nk-space-4); }
+
+/* Tekstlink met pijl (Figma: Tekstlink, Barlow SemiBold 17). */
+.nk-werkgebied .nk-pijllink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nk-werkgebied .nk-pijllink .nk-icoon { width: 20px; height: 20px; }
+.nk-werkgebied .nk-pijllink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.nk-werkgebied .nk-werkgebied__link--mobiel { display: none; }
+
+.nk-werkgebied__legenda { display: flex; flex-direction: column; gap: var(--nk-space-3); margin: 0; padding: 0; list-style: none; }
+.nk-werkgebied__legenda li { display: flex; align-items: center; gap: var(--nk-space-3); font-weight: 600; font-size: 17px; line-height: 1.6; }
+.nk-werkgebied__bol { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.nk-werkgebied__bol--onshore { background: var(--nk-rood); }
+.nk-werkgebied__bol--offshore { background: var(--nk-antraciet); }
+
+/* ---------- Kaart ---------- */
+
+.nk-werkgebied__kaart {
+  position: relative;
+  aspect-ratio: 680 / 520;
+  background: var(--nk-surface-alt);
+  overflow: hidden;
+  container-type: inline-size;
+}
+.nk-werkgebied__ondergrond { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nk-werkgebied__zee {
+  position: absolute;
+  left: 10.3%;
+  top: 17.3%;
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--nk-staal);
+}
+
+.nk-pin {
+  --nk-pin: 14px;
+  position: absolute;
+  z-index: 1;
+  width: var(--nk-pin);
+  height: var(--nk-pin);
+  transform: translate(-50%, -50%);
+  color: var(--nk-ink);
+  text-decoration: none;
+}
+.nk-pin--thuisbasis { --nk-pin: 20px; z-index: 2; }
+/* Grotere klikvlak dan de stip zelf */
+a.nk-pin::before { content: ""; position: absolute; inset: -9px; }
+
+.nk-pin__bol {
+  position: absolute;
+  inset: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--nk-rood);
+}
+.nk-pin--offshore .nk-pin__bol { background: var(--nk-antraciet); }
+
+.nk-pin--label .nk-pin__label {
+  position: absolute;
+  top: 50%;
+  padding: var(--nk-space-1) var(--nk-space-2);
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.nk-pin--rechts .nk-pin__label { left: calc(100% + var(--nk-space-2)); }
+.nk-pin--links .nk-pin__label { right: calc(100% + var(--nk-space-2)); }
+.nk-pin--thuisbasis .nk-pin__label { background: var(--nk-antraciet); border-color: var(--nk-antraciet); color: #fff; }
+
+a.nk-pin:hover,
+a.nk-pin:focus-visible { z-index: 3; }
+a.nk-pin:hover .nk-pin__label { text-decoration: underline; text-underline-offset: 3px; }
+a.nk-pin:focus-visible { outline: none; }
+a.nk-pin:focus-visible .nk-pin__bol { outline: 2px solid var(--nk-rood); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-pin__bol { transition: transform .15s; }
+  a.nk-pin:hover .nk-pin__bol { transform: scale(1.25); }
+  .nk-pijllink .nk-icoon { transition: transform .2s; }
+  .nk-pijllink:hover .nk-icoon { transform: translateX(4px); }
+}
+
+/* ---------- Projectkaarten (component 38:199) ---------- */
+
+.nk-werkgebied__projecten {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nk-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nk-projectkaart { display: flex; flex-direction: column; gap: 20px; color: var(--nk-ink); text-decoration: none; }
+.nk-projectkaart__beeld { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.nk-projectkaart__beeld .nk-beeld { width: 100%; height: 100%; object-fit: cover; }
+.nk-projectkaart__beeld .nk-beeld--leeg { background: var(--nk-staal-licht); color: var(--nk-ink-gedempt); }
+.nk-projectkaart__badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 10px;
+  background: var(--nk-antraciet);
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.nk-projectkaart__inhoud { display: flex; flex-direction: column; gap: var(--nk-space-2); }
+.nk-projectkaart__tags {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--nk-ink-gedempt);
+}
+.nk-projectkaart__titel { font-family: var(--nk-font-kop); font-weight: 600; font-size: 24px; line-height: 1.15; }
+.nk-projectkaart__meta { font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
+a.nk-projectkaart:hover .nk-projectkaart__titel { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-projectkaart__beeld .nk-beeld { transition: transform .4s; }
+  a.nk-projectkaart:hover .nk-projectkaart__beeld img { transform: scale(1.03); }
+}
+
+/* ---------- Responsief ---------- */
+
+@media (max-width: 1180px) {
+  .nk-werkgebied__boven { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--nk-space-12); }
+}
+
+@media (max-width: 1024px) {
+  .nk-werkgebied { gap: var(--nk-space-12); }
+  .nk-werkgebied__boven { grid-template-columns: 1fr; }
+}
+
+/* Labels op de kaart passen niet meer goed: alleen stippen tonen. */
+@container (max-width: 520px) {
+  .nk-pin { --nk-pin: 9px; }
+  .nk-pin--thuisbasis { --nk-pin: 12px; }
+  .nk-pin__bol { border-width: 2px; }
+  .nk-pin--label .nk-pin__label {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .nk-werkgebied__zee { font-size: 8px; }
+}
+
+@media (max-width: 768px) {
+  .nk-werkgebied { gap: 20px; }
+  .nk-werkgebied__boven { gap: 20px; }
+  .nk-werkgebied__kop { gap: 20px; }
+  .nk-werkgebied .nk-sectiekop .nk-kop-1 { font-size: 36px; }
+  .nk-werkgebied .nk-sectiekop .nk-intro { font-size: 17px; line-height: 1.6; }
+  .nk-werkgebied__legenda,
+  .nk-werkgebied .nk-werkgebied__link { display: none; }
+  .nk-werkgebied .nk-werkgebied__link--mobiel { display: inline-flex; align-self: flex-start; }
+
+  /* Projectkaarten als horizontale carrousel tot aan de schermrand */
+  .nk-werkgebied__projecten {
+    display: flex;
+    gap: var(--nk-space-4);
+    margin-right: calc(-1 * var(--zijmarge));
+    padding-right: var(--zijmarge);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .nk-werkgebied__projecten::-webkit-scrollbar { display: none; }
+  .nk-werkgebied__projecten > li { flex: 0 0 min(290px, 82%); scroll-snap-align: start; }
+}

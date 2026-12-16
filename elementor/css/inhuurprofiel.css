@@ -1,0 +1,62 @@
+/* ==========================================================================
+   NK Inhuurprofiel: twee omlijnde kaarten naast elkaar.
+   ========================================================================== */
+
+.nk-inhuur {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nk-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-inhuur__kaart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nk-space-4);
+  padding: 40px;
+  border: 1px solid var(--nk-border);
+}
+.nk-inhuur__icoon { display: flex; color: var(--nk-rood); }
+.nk-inhuur__titel {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  color: var(--nk-ink);
+}
+.nk-inhuur__tekst { font-size: 17px; line-height: 1.6; color: var(--nk-ink-gedempt); }
+
+/* Tekstlink met pijl (Figma: Tekstlink, Barlow SemiBold 17). */
+.nk-inhuur .nk-pijllink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nk-inhuur .nk-pijllink .nk-icoon { width: 20px; height: 20px; }
+.nk-inhuur .nk-pijllink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-pijllink .nk-icoon { transition: transform .2s; }
+  .nk-pijllink:hover .nk-icoon { transform: translateX(4px); }
+}
+
+@media (max-width: 1024px) {
+  .nk-inhuur__kaart { padding: var(--nk-space-8); }
+}
+
+@media (max-width: 768px) {
+  .nk-inhuur { grid-template-columns: 1fr; gap: var(--nk-space-4); }
+  .nk-inhuur__kaart { gap: var(--nk-space-3); padding: var(--nk-space-6); }
+  .nk-inhuur__icoon .nk-icoon { width: 28px; height: 28px; }
+  .nk-inhuur__titel { font-size: 24px; line-height: 1.15; letter-spacing: 0; }
+}

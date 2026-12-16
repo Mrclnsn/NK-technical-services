@@ -1,0 +1,66 @@
+/* ==========================================================================
+   NK Spoedbalk: rode band over de volle breedte, hele band is een link.
+   ========================================================================== */
+
+.nk-spoedbalk {
+  display: block;
+  background: var(--nk-rood);
+  color: #fff;
+  text-decoration: none;
+  transition: background-color .2s;
+}
+.nk-spoedbalk:hover { background: var(--nk-rood-hover); }
+.nk-spoedbalk:focus-visible { outline: 3px solid var(--nk-antraciet); outline-offset: -3px; }
+
+.nk-spoedbalk__binnen {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-6);
+  padding-block: var(--nk-space-8);
+}
+
+.nk-spoedbalk__icoon { display: flex; flex-shrink: 0; }
+
+.nk-spoedbalk__tekst {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nk-spoedbalk__kop {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: .01em;
+}
+.nk-spoedbalk__zin { font-size: 20px; line-height: 1.5; }
+.nk-spoedbalk__zin--smal { display: none; }
+
+.nk-spoedbalk__knop { flex-shrink: 0; pointer-events: none; }
+.nk-spoedbalk:hover .nk-spoedbalk__knop { background: #fff; border-color: #fff; color: var(--nk-ink); }
+
+.nk-spoedbalk__pijl { display: none; flex-shrink: 0; }
+
+@media (max-width: 1024px) {
+  .nk-spoedbalk__kop { font-size: 28px; }
+  .nk-spoedbalk__zin { font-size: 18px; }
+}
+
+@media (max-width: 768px) {
+  .nk-spoedbalk__binnen { gap: var(--nk-space-4); padding-block: var(--nk-space-6); }
+  .nk-spoedbalk__icoon .nk-icoon { width: 36px; height: 36px; }
+  .nk-spoedbalk__tekst { gap: 2px; }
+  .nk-spoedbalk__kop { font-size: 24px; line-height: 1.15; letter-spacing: 0; }
+  .nk-spoedbalk__zin { font-size: 14px; }
+  .nk-spoedbalk__zin--breed { display: none; }
+  .nk-spoedbalk__zin--smal { display: block; }
+  .nk-spoedbalk__knop { display: none; }
+  .nk-spoedbalk__pijl { display: flex; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-spoedbalk__pijl .nk-icoon { transition: transform .2s; }
+  .nk-spoedbalk:hover .nk-spoedbalk__pijl .nk-icoon { transform: translateX(4px); }
+}
