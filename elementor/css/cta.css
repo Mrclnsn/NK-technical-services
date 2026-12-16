@@ -1,0 +1,71 @@
+/* ==========================================================================
+   NK CTA (Blok / CTA)
+   ========================================================================== */
+
+.nk-cta {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-16);
+  width: 100%;
+}
+
+.nk-cta__beeld {
+  flex: 0 0 320px;
+  height: 360px;
+  overflow: hidden;
+  background: var(--nk-staal-licht);
+}
+.nk-cta__beeld .nk-beeld { width: 100%; height: 100%; }
+.nk-cta__beeld .nk-beeld--leeg { background: var(--nk-staal-licht); }
+
+.nk-cta__tekst {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nk-space-6);
+  flex: 1 1 0;
+  min-width: 0;
+}
+.nk-cta .nk-sectiekop { gap: var(--nk-space-6); max-width: none; }
+.nk-cta .nk-sectiekop .nk-label { margin-bottom: 0; }
+.nk-cta--licht .nk-sectiekop .nk-display { color: var(--nk-ink); }
+
+.nk-cta__acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nk-space-4);
+  padding-top: var(--nk-space-2);
+}
+
+@media (max-width: 1024px) {
+  .nk-cta { gap: var(--nk-space-12); }
+  .nk-cta__beeld { flex-basis: 280px; height: 320px; }
+}
+
+@media (max-width: 768px) {
+  .nk-cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--nk-space-6);
+  }
+  .nk-cta__beeld { flex: 0 0 auto; width: 100%; height: 320px; }
+  .nk-cta__tekst { flex: 0 0 auto; }
+  .nk-cta .nk-intro { font-size: 17px; line-height: 1.6; }
+  .nk-cta__acties { flex-direction: column; align-items: flex-start; }
+}
+
+/* Animatie: portret fade-in en 16 px omhoog, tekst fade-up. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .nk-cta__beeld,
+    .nk-cta__tekst > * {
+      animation: nk-cta-op linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes nk-cta-op {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}

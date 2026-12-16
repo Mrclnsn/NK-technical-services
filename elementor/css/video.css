@@ -1,0 +1,159 @@
+/* ==========================================================================
+   NK Video (Video · Een dag met Nick + Overlay · Video)
+   ========================================================================== */
+
+.nk-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+  width: 100%;
+}
+
+/* Videobeeld met afspeelknop */
+.nk-video__poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nk-space-3);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--nk-antraciet-zacht);
+  color: var(--nk-on-antraciet-gedempt);
+  font: inherit;
+  text-align: center;
+}
+button.nk-video__poster { cursor: pointer; }
+.nk-video .nk-video__poster:hover,
+.nk-video .nk-video__poster:focus { background: var(--nk-antraciet-zacht); color: var(--nk-on-antraciet-gedempt); }
+.nk-video__poster:focus-visible { outline: 2px solid var(--nk-rood-tekst-donker); outline-offset: 4px; }
+
+.nk-video__beeld {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nk-video__poster--beeld::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(32, 39, 46, 0.25);
+  transition: background-color .2s;
+}
+.nk-video__poster--beeld:hover::after { background: rgba(32, 39, 46, 0.4); }
+
+.nk-video__play {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 2px;
+  background: var(--nk-on-antraciet);
+  color: var(--nk-ink);
+  transition: transform .2s, background-color .2s, color .2s;
+}
+button.nk-video__poster:hover .nk-video__play { background: var(--nk-rood); color: #fff; }
+
+.nk-video__bijschrift {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.nk-video__poster--beeld .nk-video__bijschrift { color: #fff; }
+
+/* Overlay (modaal dialoogvenster) */
+.nk-video__dialoog {
+  width: min(960px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  background: var(--nk-antraciet);
+  color: var(--nk-on-antraciet);
+  overflow: hidden;
+}
+.nk-video__dialoog::backdrop { background: rgba(20, 24, 28, 0.85); }
+
+.nk-video__balk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nk-space-4);
+  padding: var(--nk-space-4) var(--nk-space-6);
+}
+.nk-video__titel { font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--nk-on-antraciet); }
+.nk-video__sluiten {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--nk-on-antraciet);
+  cursor: pointer;
+}
+.nk-video .nk-video__sluiten:hover,
+.nk-video .nk-video__sluiten:focus { background: var(--nk-antraciet-zacht); color: #fff; }
+
+.nk-video__speler {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--nk-antraciet-zacht);
+}
+.nk-video__speler iframe,
+.nk-video__speler video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+/* Lichte variant (op wit of lichtgrijs) */
+.nk-video--licht .nk-video__poster { background: var(--nk-antraciet); }
+
+@media (max-width: 768px) {
+  .nk-video { gap: var(--nk-space-8); }
+  .nk-video .nk-intro { font-size: 17px; line-height: 1.6; }
+  .nk-video__poster { min-height: 200px; }
+  .nk-video__poster--beeld .nk-video__bijschrift { display: none; }
+
+  /* Mobiel: sectiekop als kop-2 (zoals in het mobiele ontwerp) */
+  .nk-video .nk-sectiekop .nk-kop-1 {
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.05;
+    text-transform: none;
+  }
+}
+
+/* Bij binnenscrollen schaalt de video van 92 % naar 100 %. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .nk-video__poster {
+      animation: nk-video-schaal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+  .nk-video__dialoog[open] { animation: nk-video-open .25s ease-out; }
+}
+@keyframes nk-video-schaal { from { transform: scale(.92); } to { transform: none; } }
+@keyframes nk-video-open { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

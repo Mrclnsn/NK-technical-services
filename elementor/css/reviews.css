@@ -1,0 +1,193 @@
+/* ==========================================================================
+   NK Reviews (Blok / Reviews + Reviewkaart)
+   ========================================================================== */
+
+.nk-reviews {
+  --nk-reviews-zichtbaar: 3;
+  --nk-reviews-gap: var(--nk-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-12);
+  width: 100%;
+}
+
+.nk-reviews__kopregel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--nk-space-6);
+}
+.nk-reviews .nk-sectiekop { max-width: 760px; }
+
+/* Pijlknoppen */
+.nk-reviews__pijlen { display: flex; gap: var(--nk-space-2); flex-shrink: 0; }
+.nk-reviews__pijl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--nk-border-sterk);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--nk-ink);
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s, opacity .2s;
+}
+.nk-reviews__pijl .nk-icoon { width: 22px; height: 22px; }
+.nk-reviews .nk-reviews__pijl--volgende,
+.nk-reviews .nk-reviews__pijl:hover,
+.nk-reviews .nk-reviews__pijl:focus-visible {
+  background: var(--nk-antraciet);
+  border-color: var(--nk-antraciet);
+  color: #fff;
+}
+.nk-reviews .nk-reviews__pijl:disabled {
+  background: transparent;
+  border-color: var(--nk-border-sterk);
+  color: var(--nk-ink);
+  opacity: .4;
+  cursor: default;
+}
+
+/* Google-score (variant homepage) */
+.nk-reviews__google {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-3);
+  flex-shrink: 0;
+  padding: var(--nk-space-3) var(--nk-space-4);
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--nk-ink);
+}
+a.nk-reviews__google:hover { border-color: var(--nk-border-sterk); }
+.nk-reviews__score {
+  font-family: var(--nk-font-kop);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+.nk-reviews__google-tekst { display: flex; flex-direction: column; }
+.nk-reviews__sterren { font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--nk-oranje); }
+.nk-reviews__aantal { font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
+
+/* Spoor met kaarten: scroll-snap, swipe werkt vanzelf */
+.nk-reviews__spoor {
+  display: flex;
+  gap: var(--nk-reviews-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.nk-reviews__spoor::-webkit-scrollbar { display: none; }
+.nk-reviews__spoor:focus-visible { outline-offset: 4px; }
+
+.nk-reviews__item {
+  display: flex;
+  flex: 0 0 calc((100% - (var(--nk-reviews-zichtbaar) - 1) * var(--nk-reviews-gap)) / var(--nk-reviews-zichtbaar));
+  scroll-snap-align: start;
+}
+
+.nk-reviewkaart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-6);
+  width: 100%;
+  margin: 0;
+  padding: 36px;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 4px;
+}
+.nk-reviewkaart__teken {
+  display: block;
+  color: var(--nk-rood-tekst);
+  font-size: 64px;
+}
+.nk-reviewkaart__citaat { margin: 0; color: var(--nk-ink); }
+.nk-reviewkaart__afzender {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: var(--nk-space-6);
+  border-top: 1px solid var(--nk-border);
+}
+.nk-reviewkaart__naam { font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--nk-ink); }
+.nk-reviewkaart__functie { font-size: 14px; line-height: 1.5; color: var(--nk-ink-gedempt); }
+
+/* Voortgangsstippen */
+.nk-reviews__voortgang {
+  display: flex;
+  justify-content: center;
+  gap: var(--nk-space-2);
+}
+.nk-reviews__voortgang:empty { display: none; }
+.nk-reviews__stip {
+  width: 12px;
+  height: 4px;
+  background: var(--nk-border-sterk);
+  transition: width .3s, background-color .3s;
+}
+.nk-reviews__stip.is-actief { width: 32px; background: var(--nk-antraciet); }
+
+.nk-reviews__notitie {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--nk-ink-gedempt);
+  text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .nk-reviews { --nk-reviews-zichtbaar: 2; }
+}
+
+@media (max-width: 768px) {
+  .nk-reviews { --nk-reviews-zichtbaar: 1; gap: var(--nk-space-6); }
+  .nk-reviews__kopregel { flex-direction: column; align-items: flex-start; gap: var(--nk-space-6); }
+  .nk-reviews__voortgang { justify-content: flex-start; gap: 6px; }
+  .nk-reviews__notitie { text-align: left; }
+  .nk-reviewkaart { padding: 32px 24px; }
+
+  /* Pijlen-variant: sectiekop als kop-2 (zoals in het mobiele ontwerp) */
+  .nk-reviews--pijlen .nk-sectiekop .nk-kop-1 {
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.05;
+    text-transform: none;
+  }
+  .nk-reviews__pijl { width: 44px; height: 44px; }
+
+  /* Google-variant: score op één regel, zonder kader */
+  .nk-reviews--google .nk-kop-1 { font-size: 36px; }
+  .nk-reviews__google {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .nk-reviews__google-tekst { flex-direction: row; align-items: center; gap: var(--nk-space-3); }
+  .nk-reviews--google .nk-reviews__stip { background: var(--nk-staal-licht); }
+  .nk-reviews--google .nk-reviews__stip.is-actief { background: var(--nk-ink); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .nk-reviews__spoor {
+      animation: nk-reviews-op linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes nk-reviews-op {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}

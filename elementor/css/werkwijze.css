@@ -1,0 +1,83 @@
+/* ==========================================================================
+   NK Werkwijze (Blok / Werkwijze)
+   ========================================================================== */
+
+.nk-werkwijze {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  width: 100%;
+}
+
+.nk-werkwijze__stappen {
+  display: grid;
+  grid-template-columns: repeat(var(--nk-stappen, 4), minmax(0, 1fr));
+  gap: var(--nk-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-werkwijze__stap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nk-space-3);
+  padding-top: var(--nk-space-6);
+  border-top: 1px solid var(--nk-border);
+}
+
+/* Voortgangslijn: 3 px antraciet over de dunne lijn heen. */
+.nk-werkwijze__stap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 3px;
+  background: var(--nk-antraciet);
+  transform-origin: left center;
+  transform: scaleX(var(--nk-vulling, 0));
+}
+.nk-werkwijze__stap.is-actief { --nk-vulling: 1; }
+
+.nk-werkwijze__nummer {
+  display: block;
+  color: var(--nk-staal-licht);
+  font-size: 64px;
+}
+.nk-werkwijze__titel { color: var(--nk-ink); }
+.nk-werkwijze__tekst { font-size: 17px; line-height: 1.6; color: var(--nk-ink-gedempt); }
+
+@media (max-width: 1024px) {
+  .nk-werkwijze__stappen { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--nk-space-12); }
+}
+
+@media (max-width: 768px) {
+  .nk-werkwijze { gap: var(--nk-space-8); }
+  .nk-werkwijze__stappen { grid-template-columns: 1fr; row-gap: var(--nk-space-6); }
+  .nk-werkwijze__nummer { font-size: 44px; }
+
+  /* Mobiel: sectiekop als kop-2 (zoals in het mobiele ontwerp) */
+  .nk-werkwijze .nk-sectiekop .nk-kop-1 {
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.05;
+    text-transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nk-werkwijze.is-scroll .nk-werkwijze__stap::before { transition: transform .15s linear; }
+  @supports (animation-timeline: view()) {
+    .nk-werkwijze__stap {
+      animation: nk-werkwijze-op linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes nk-werkwijze-op {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
