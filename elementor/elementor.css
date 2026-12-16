@@ -54,7 +54,8 @@
   --padding-block-start: 0px;
   --padding-block-end: 0px;
 }
-/* Compacte sectie (CTA): 96px, mobiel 53px. Dubbele klasse voor voorrang op .nk-sectie. */
+/* Compacte sectie (CTA): 96px, mobiel 53px. Dubbele klasse voor voorrang op .nk-sectie.
+   De echte padding staat in main.css; deze variabelen houden de editor gelijk. */
 .e-con.nk-sectie.nk-sectie--compact {
   --padding-top: var(--nk-sectie-compact) !important;
   --padding-bottom: var(--nk-sectie-compact) !important;
@@ -75,14 +76,8 @@
   --padding-right: 0px !important;
 }
 
-/* Paginakop: 72px boven, 96px onder (mobiel 40/52). Dubbele klasse voor voorrang op .nk-sectie. */
+/* Paginakop: zelfde ruimte onder de header als de hero (--nk-kop-boven, main.css). */
 .e-con.nk-sectie.nk-sectie--kop {
-  --padding-top: 72px !important;
-  --padding-bottom: 96px !important;
-}
-@media (max-width: 768px) {
-  .e-con.nk-sectie.nk-sectie--kop {
-    --padding-top: 40px !important;
-    --padding-bottom: 52px !important;
-  }
+  --padding-top: var(--nk-kop-boven) !important;
+  --padding-bottom: var(--nk-kop-onder) !important;
 }

@@ -92,6 +92,8 @@
   }
   .nk-tb__tekst { flex: 0 0 auto; }
   .nk-tb__beeld { flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 350 / 303; }
+  /* Mobiel altijd eerst tekst, dan beeld (zoals de paginakop); links/rechts geldt alleen naast elkaar. */
+  .nk-tb--links .nk-tb__beeld { order: 0; }
   .nk-tb__lijst li { align-items: flex-start; }
   .nk-tb__lijst .nk-icoon { margin-top: 3px; }
   .nk-tb__acties { flex-direction: column; align-items: flex-start; }

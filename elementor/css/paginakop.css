@@ -2,11 +2,12 @@
    NK Paginakop (Blok / Paginakop)
    ========================================================================== */
 
-/* De ruimte boven en onder (klasse nk-sectie--kop) staat in elementor/elementor.css. */
+/* De ruimte boven en onder (klasse nk-sectie--kop) staat in assets/css/main.css
+   (--nk-kop-boven, gelijk aan de hero). */
 
 .nk-paginakop {
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* tekst en foto beginnen op dezelfde hoogte onder de header */
   gap: var(--nk-space-16);
   width: 100%;
 }

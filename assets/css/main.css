@@ -36,6 +36,9 @@
   --nk-space-16: 64px;
   --nk-sectie: 112px;  /* verticale ruimte van een sectie op desktop */
   --nk-sectie-compact: 96px;
+  /* Ruimte tussen de site-header en de eerste tekst: hero en paginakop. */
+  --nk-kop-boven: 56px;
+  --nk-kop-onder: 96px;  /* onder een paginakop */
   --nk-radius: 2px;
 
   /* Lettertypes */
@@ -55,7 +58,7 @@
 }
 @media (max-width: 768px) {
   /* Mobiel ontwerp (390): 24px zijmarge. */
-  :root { --zijmarge: 24px; --nk-sectie: 64px; --nk-sectie-compact: 53px; --nk-kop-hoogte: 77px; }
+  :root { --zijmarge: 24px; --nk-sectie: 64px; --nk-sectie-compact: 53px; --nk-kop-hoogte: 77px; --nk-kop-boven: 40px; --nk-kop-onder: 52px; }
 }
 
 /* ---------- Basis ---------- */
@@ -293,7 +296,11 @@ button { font: inherit; color: inherit; }
 }
 
 /* Sectie-achtergronden, voor widgets die zelf een hele sectie vormen. */
+/* Enige plek voor de verticale ruimte van secties (ook Elementor-containers:
+   Elementor 4.4 gebruikt --padding-top/-bottom niet voor de bovenkant). */
 .nk-sectie { padding-block: var(--nk-sectie); }
+.nk-sectie.nk-sectie--compact { padding-block: var(--nk-sectie-compact); }
+.nk-sectie.nk-sectie--kop { padding-block: var(--nk-kop-boven) var(--nk-kop-onder); }
 .nk-sectie--alt { background: var(--nk-surface-alt); }
 .nk-sectie--donker { background: var(--nk-antraciet); color: var(--nk-on-antraciet); }
 
