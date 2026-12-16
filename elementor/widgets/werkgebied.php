@@ -300,8 +300,10 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 	}
 
 	/**
-	 * Inzoomen: de grootste vergroting (tot 1,8x) waarbij alle pins nog ruim binnen de kaart vallen.
+	 * Inzoomen: de grootste vergroting (tot 1,5x) waarbij alle pins ruim binnen de kaart vallen
+	 * en de kust met het label Noordzee in beeld blijft, zodat herkenbaar blijft wat de kaart is.
 	 * Een punt p komt op o + (p - o) * z; o ligt tussen 0 en 100, zodat de ondergrond de kaart blijft vullen.
+	 * Per vergroting kiest hij de o waarbij de pins het dichtst bij het midden staan.
 	 */
 	private function zoom( array $pins ): ?array {
 		if ( count( $pins ) < 2 ) {
@@ -309,25 +311,37 @@ class NK_Widget_Werkgebied extends \Elementor\Widget_Base {
 		}
 		$xs = array_column( $pins, 'x' );
 		$ys = array_column( $pins, 'y' );
-		$oorsprong = function ( float $min, float $max, float $z ): float {
-			$o = ( 50 - ( $min + $max ) / 2 * $z ) / ( 1 - $z );
-			return max( 0, min( 100, $o ) );
-		};
-		for ( $z = 1.8; $z > 1.05; $z -= 0.05 ) {
-			$ox = $oorsprong( min( $xs ), max( $xs ), $z );
-			$oy = $oorsprong( min( $ys ), max( $ys ), $z );
-			$past = true;
-			foreach ( $pins as $pin ) {
-				$x = $ox + ( $pin['x'] - $ox ) * $z;
-				$y = $oy + ( $pin['y'] - $oy ) * $z;
-				// Ruimte voor labels links en rechts, en voor de stip boven en onder.
-				if ( $x < 12 || $x > 88 || $y < 10 || $y > 90 ) {
-					$past = false;
-					break;
+		// Punten die in beeld moeten blijven: het zeelabel en een stuk kust eronder.
+		$vast = [ [ 10.3, 17.3, 2, 75 ], [ 20, 45, 2, 95 ] ];
+		$beste_o = function ( array $waarden, float $z, int $as ) use ( $vast ): ?float {
+			$midden = ( min( $waarden ) + max( $waarden ) ) / 2;
+			$beste  = null;
+			$score  = INF;
+			for ( $o = 0; $o <= 100; $o++ ) {
+				$lo = $as ? 10 : 12;
+				$hi = $as ? 90 : 88;
+				$ok = true;
+				foreach ( $waarden as $w ) {
+					$m = $o + ( $w - $o ) * $z;
+					if ( $m < $lo || $m > $hi ) { $ok = false; break; }
 				}
+				foreach ( $vast as $v ) {
+					$m = $o + ( $v[ $as ] - $o ) * $z;
+					$min = $as ? 2 : $v[2];
+					$max = $as ? 95 : $v[3];
+					if ( $m < $min || $m > $max ) { $ok = false; break; }
+				}
+				if ( ! $ok ) continue;
+				$afwijking = abs( $o + ( $midden - $o ) * $z - 50 );
+				if ( $afwijking < $score ) { $score = $afwijking; $beste = (float) $o; }
 			}
-			if ( $past ) {
-				return [ 'z' => round( $z, 2 ), 'ox' => round( $ox, 2 ), 'oy' => round( $oy, 2 ) ];
+			return $beste;
+		};
+		for ( $z = 1.5; $z > 1.05; $z -= 0.05 ) {
+			$ox = $beste_o( $xs, $z, 0 );
+			$oy = $beste_o( $ys, $z, 1 );
+			if ( $ox !== null && $oy !== null ) {
+				return [ 'z' => round( $z, 2 ), 'ox' => $ox, 'oy' => $oy ];
 			}
 		}
 		return null;

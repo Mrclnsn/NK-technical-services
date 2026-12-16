@@ -96,8 +96,8 @@ a.nk-pin::before { content: ""; position: absolute; inset: -9px; }
 .nk-pin--rechts .nk-pin__label { left: calc(100% + var(--nk-space-2)); }
 .nk-pin--links .nk-pin__label { right: calc(100% + var(--nk-space-2)); }
 .nk-pin--thuisbasis .nk-pin__label { background: var(--nk-antraciet); border-color: var(--nk-antraciet); color: #fff; }
-/* Thuisbasis-label onder de pin: de labels van projecten staan links of rechts, op dezelfde hoogte. */
-.nk-pin--thuisbasis.nk-pin--label .nk-pin__label { top: calc(100% + var(--nk-space-2)); right: auto; left: 50%; transform: translateX(-50%); }
+/* Het label van het actieve project gaat voor (werkgebied.js). */
+.nk-pin--thuisbasis.is-bedekt .nk-pin__label { opacity: 0; }
 
 a.nk-pin:hover,
 a.nk-pin:focus-visible { z-index: 3; }
@@ -260,7 +260,12 @@ a.nk-projectkaart:hover .nk-projectkaart__titel { text-decoration: underline; te
   .nk-werkgebied--mee .nk-werkgebied__kaart {
     grid-column: 1;
     position: sticky;
-    top: calc(var(--nk-kop-gescrold) + var(--nk-space-8));
+    /* Verticaal midden in het zichtbare deel onder de header (hoogte uit werkgebied.js),
+       maar nooit dichter tegen de header dan 32px. */
+    top: max(
+      calc(var(--nk-kop-gescrold) + var(--nk-space-8)),
+      calc(var(--nk-kop-gescrold) + (100vh - var(--nk-kop-gescrold) - var(--nk-kaart-h, 520px)) / 2)
+    );
   }
   .nk-werkgebied--mee .nk-werkgebied__projecten {
     grid-column: 2;
