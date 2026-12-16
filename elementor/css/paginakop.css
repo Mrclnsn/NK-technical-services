@@ -1,0 +1,136 @@
+/* ==========================================================================
+   NK Paginakop (Blok / Paginakop)
+   ========================================================================== */
+
+/* De ruimte boven en onder (klasse nk-sectie--kop) staat in elementor/elementor.css. */
+
+.nk-paginakop {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-16);
+  width: 100%;
+}
+
+.nk-paginakop__tekst {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nk-space-6);
+  flex: 1 1 0;
+  min-width: 0;
+}
+.nk-paginakop:not(.nk-paginakop--foto) .nk-paginakop__tekst {
+  flex: 0 1 800px;
+}
+
+/* Kruimelpad */
+.nk-paginakop__kruimel ol {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--nk-ink-gedempt);
+}
+.nk-paginakop__kruimel li + li::before {
+  content: "/";
+  margin-inline: 0.5em;
+}
+.nk-paginakop__kruimel a { text-decoration: none; }
+.nk-paginakop__kruimel a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.nk-paginakop__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+}
+.nk-paginakop__label .nk-icoon { width: 18px; height: 18px; }
+
+.nk-paginakop__titel { color: var(--nk-ink); }
+.nk-paginakop__intro { max-width: 800px; }
+
+.nk-paginakop__acties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nk-space-6) var(--nk-space-8);
+  padding-top: var(--nk-space-2);
+}
+
+.nk-paginakop__beeld {
+  flex: 0 0 520px;
+  height: 560px;
+  overflow: hidden;
+  background: var(--nk-staal-licht);
+}
+.nk-paginakop__beeld .nk-beeld { width: 100%; height: 100%; }
+.nk-paginakop__beeld .nk-beeld--leeg { background: var(--nk-staal-licht); }
+
+/* Link met pijl (Tekstlink in de blokken) */
+.nk-paginakop .nk-pijllink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nk-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--nk-font-tekst);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--nk-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.nk-paginakop .nk-pijllink:hover,
+.nk-paginakop .nk-pijllink:focus { background: none; color: var(--nk-ink); }
+.nk-paginakop .nk-pijllink .nk-icoon { width: 20px; height: 20px; transition: transform .2s; }
+.nk-paginakop .nk-pijllink:hover .nk-icoon { transform: translateX(4px); }
+
+@media (max-width: 1024px) {
+  .nk-paginakop { gap: var(--nk-space-12); }
+  .nk-paginakop__beeld { flex-basis: 40%; height: 480px; }
+}
+
+@media (max-width: 768px) {
+  .nk-paginakop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--nk-space-6);
+  }
+  .nk-paginakop__tekst,
+  .nk-paginakop:not(.nk-paginakop--foto) .nk-paginakop__tekst { flex: 0 0 auto; }
+  .nk-paginakop__intro { font-size: 17px; line-height: 1.6; }
+  .nk-paginakop__acties {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--nk-space-8);
+    width: 100%;
+  }
+  .nk-paginakop__acties .nk-btn { width: 100%; }
+  .nk-paginakop__beeld { flex: 0 0 auto; width: 100%; height: 320px; }
+}
+
+/* Animatie: tekst fade-up met stagger, foto onthult van onder naar boven. */
+@media (prefers-reduced-motion: no-preference) {
+  .nk-paginakop__tekst > * {
+    animation: nk-paginakop-op 600ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+  .nk-paginakop__tekst > :nth-child(2) { animation-delay: 80ms; }
+  .nk-paginakop__tekst > :nth-child(3) { animation-delay: 160ms; }
+  .nk-paginakop__tekst > :nth-child(4) { animation-delay: 240ms; }
+  .nk-paginakop__tekst > :nth-child(5) { animation-delay: 320ms; }
+  .nk-paginakop__beeld {
+    animation: nk-paginakop-onthul 800ms cubic-bezier(.6, 0, .2, 1) 200ms both;
+  }
+}
+@keyframes nk-paginakop-op {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes nk-paginakop-onthul {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}

@@ -1,0 +1,109 @@
+/* ==========================================================================
+   NK Socials (Blok / Socials)
+   ========================================================================== */
+
+.nk-socials {
+  display: flex;
+  align-items: center;
+  gap: var(--nk-space-16);
+  width: 100%;
+}
+
+.nk-socials__tekst {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nk-space-6);
+  flex: 0 0 380px;
+}
+.nk-socials__intro { font-size: 17px; line-height: 1.6; color: var(--nk-ink-gedempt); }
+
+.nk-socials__kanalen {
+  display: flex;
+  gap: var(--nk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nk-socials__kanalen a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--nk-border);
+  border-radius: 2px;
+  color: var(--nk-ink);
+  transition: border-color .2s, background-color .2s, color .2s;
+}
+.nk-socials__kanalen a:hover { border-color: var(--nk-antraciet); background: var(--nk-antraciet); color: #fff; }
+.nk-socials__kanalen .nk-icoon { width: 20px; height: 20px; }
+
+.nk-socials__feed {
+  display: flex;
+  gap: var(--nk-space-4);
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nk-socials__feed > li { flex: 1 1 0; min-width: 0; }
+
+.nk-socials__tegel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 312px;
+  overflow: hidden;
+  background: var(--nk-staal-licht);
+  color: var(--nk-staal);
+}
+.nk-socials__tegel--video { background: var(--nk-antraciet-zacht); }
+.nk-socials__tegel .nk-beeld,
+.nk-socials__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nk-socials__tegel .nk-beeld--leeg { background: var(--nk-staal-licht); }
+a.nk-socials__tegel .nk-beeld { transition: transform .4s; }
+a.nk-socials__tegel:hover .nk-beeld { transform: scale(1.03); }
+
+.nk-socials__play {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 2px;
+  background: var(--nk-on-antraciet);
+  color: var(--nk-ink);
+  transition: opacity .2s;
+}
+.nk-socials__tegel.is-speelt .nk-socials__play { opacity: 0; }
+
+@media (max-width: 1024px) {
+  .nk-socials { flex-direction: column; align-items: stretch; gap: var(--nk-space-12); }
+  .nk-socials__tekst { flex: 0 0 auto; max-width: 560px; }
+  .nk-socials__feed { flex: 0 0 auto; }
+}
+
+@media (max-width: 768px) {
+  .nk-socials { gap: var(--nk-space-6); }
+  .nk-socials__feed { flex-direction: column; }
+  .nk-socials__tegel { height: 200px; }
+
+  /* Mobiel: sectiekop als kop-2 (zoals in het mobiele ontwerp) */
+  .nk-socials .nk-sectiekop .nk-kop-1 {
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.05;
+    text-transform: none;
+  }
+}
