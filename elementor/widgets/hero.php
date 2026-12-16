@@ -197,6 +197,13 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 			'media_types' => [ 'video' ],
 			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
 		] );
+		$this->add_control( 'film_mobiel', [
+			'label'       => 'Video voor mobiel (optioneel)',
+			'type'        => $cm::MEDIA,
+			'media_types' => [ 'video' ],
+			'description' => 'Lichtere versie voor telefoons, bijvoorbeeld 720p en zo kort mogelijk. Zelfde beeld als de gewone video. Leeg laten: telefoons krijgen de gewone video.',
+			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
+		] );
 		$this->add_control( 'film_ondertitels', [
 			'label'       => 'Ondertitels (.vtt)',
 			'type'        => $cm::URL,
@@ -382,9 +389,15 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 								// autoplay: de browser start meteen, zonder op hero.js te wachten (bij "minder beweging" pauzeert hero.js).
 								// #t=0.1 zonder poster: iOS toont dan het eerste beeld in plaats van een leeg vak,
 								// ook als de video niet vanzelf speelt (bijv. in energiebesparingsmodus).
-								$film_bron = $poster ? $film_url : $film_url . '#t=0.1';
+								$film_bron   = $poster ? $film_url : $film_url . '#t=0.1';
+								$film_mobiel = (string) ( $s['film_mobiel']['url'] ?? '' );
+								$film_mobiel = $film_mobiel !== '' ? ( $poster ? $film_mobiel : $film_mobiel . '#t=0.1' ) : '';
 								?>
 								<video muted loop playsinline autoplay preload="auto" <?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
+									<?php if ( $film_mobiel ) : ?>
+										<?php // De browser kiest de eerste bron die past: op een telefoon de lichte versie. ?>
+										<source src="<?php echo esc_url( $film_mobiel ); ?>" media="(max-width: 768px)">
+									<?php endif; ?>
 									<source src="<?php echo esc_url( $film_bron ); ?>">
 									<?php if ( ! empty( $s['film_ondertitels']['url'] ) ) : ?>
 										<track kind="subtitles" srclang="nl" label="Nederlands" default src="<?php echo esc_url( $s['film_ondertitels']['url'] ); ?>">
