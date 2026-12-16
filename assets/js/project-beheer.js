@@ -37,11 +37,14 @@
     });
   });
 
+  // Plek op de kaart: volgt uit de plaats; klikken op de kaart = zelf kiezen.
   var kaart = document.querySelector('[data-nk-kaart]');
   if (!kaart) return;
   var pin = kaart.querySelector('[data-nk-kaart-pin]');
   var x = document.querySelector('[data-nk-kaart-x]');
   var y = document.querySelector('[data-nk-kaart-y]');
+  var zelf = document.querySelector('[data-nk-kaart-zelf]');
+  var velden = document.querySelector('[data-nk-kaart-velden]');
 
   function toon() {
     var heeft = x.value !== '' && y.value !== '';
@@ -50,19 +53,17 @@
       pin.style.left = x.value + '%';
       pin.style.top = y.value + '%';
     }
+    velden.hidden = !zelf.checked;
   }
 
   kaart.addEventListener('click', function (e) {
     var r = kaart.getBoundingClientRect();
     x.value = (Math.round((e.clientX - r.left) / r.width * 1000) / 10).toString();
     y.value = (Math.round((e.clientY - r.top) / r.height * 1000) / 10).toString();
+    zelf.checked = true;
     toon();
   });
   x.addEventListener('input', toon);
   y.addEventListener('input', toon);
-  document.querySelector('[data-nk-kaart-weg]').addEventListener('click', function () {
-    x.value = '';
-    y.value = '';
-    toon();
-  });
+  zelf.addEventListener('change', toon);
 })();
