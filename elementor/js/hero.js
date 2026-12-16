@@ -79,12 +79,38 @@
       iframe.src = url.toString();
     }
 
-    if (video && vanzelf) {
-      video.muted = true;
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
-    } else if (video) {
-      video.pause(); // "minder beweging": autoplay in de HTML terugdraaien, eerste beeld blijft staan
+    function speel() {
+      if (!video) return;
+      if (vanzelf) {
+        video.muted = true;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        video.pause(); // "minder beweging": autoplay in de HTML terugdraaien, eerste beeld blijft staan
+      }
+    }
+    speel();
+
+    // Doorlopend: op brede schermen hangt dezelfde video in de achtergrond van de hero. Het vlak
+    // rechts wordt een doorkijk (rode lijn blijft), links maakt de CSS hem donker. Eén element,
+    // dus één download en altijd gelijk. Op smallere schermen terug in het vlak.
+    if (video && root.hasAttribute('data-nk-doorlopend')) {
+      var beeld = root.querySelector('.nk-hero__beeld');
+      var vlak = film.querySelector('.nk-hero__filmbeeld');
+      var breedDoorlopend = window.matchMedia('(min-width: 1181px)');
+      var plaats = function () {
+        var achter = breedDoorlopend.matches;
+        var doel = achter ? beeld : vlak;
+        if (video.parentNode !== doel) {
+          doel.insertBefore(video, doel.firstChild);
+          speel(); // verplaatsen pauzeert een video
+        }
+        if (achter) beeld.setAttribute('style', film.getAttribute('style') || ''); // uitsnede meenemen
+        else beeld.removeAttribute('style');
+        root.classList.toggle('is-doorlopend', achter);
+      };
+      plaats();
+      if (breedDoorlopend.addEventListener) breedDoorlopend.addEventListener('change', plaats);
     }
   }
 

@@ -197,6 +197,14 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 			'media_types' => [ 'video' ],
 			'condition'   => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
 		] );
+		$this->add_control( 'film_doorlopend', [
+			'label'        => 'Video achter de tekst laten doorlopen',
+			'type'         => $cm::SWITCHER,
+			'default'      => 'yes',
+			'return_value' => 'yes',
+			'description'  => 'Op brede schermen vult deze video de hele hero: rechts helder, links donker achter de tekst. De achtergrondvideo hierboven wordt dan niet gebruikt.',
+			'condition'    => [ 'film_tonen' => 'yes', 'film_bron' => 'bestand' ],
+		] );
 		$this->add_control( 'film_mobiel', [
 			'label'       => 'Video voor mobiel (optioneel)',
 			'type'        => $cm::MEDIA,
@@ -244,6 +252,34 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 			'description' => '100 is de hele hoogte of breedte; hoger geeft ruimte om te verschuiven.',
 			'condition'   => [ 'film_tonen' => 'yes' ],
 		] );
+
+		// Eigen uitsnede voor telefoons (tot 768px). Leeg = zelfde als hierboven.
+		$this->add_control( 'film_kader_mobiel_kop', [
+			'label'       => 'Uitsnede op mobiel',
+			'type'        => $cm::HEADING,
+			'separator'   => 'before',
+			'condition'   => [ 'film_tonen' => 'yes' ],
+		] );
+		$this->add_control( 'film_kader_mobiel_uitleg', [
+			'type'            => $cm::RAW_HTML,
+			'raw'             => 'Alleen voor telefoons. Leeg laten: zelfde uitsnede als hierboven. Bekijk het in Elementor met de telefoonweergave onderaan het paneel.',
+			'content_classes' => 'elementor-descriptor',
+			'condition'       => [ 'film_tonen' => 'yes' ],
+		] );
+		foreach ( [
+			'x'    => [ 'Links / rechts (%)', 0, 100, 1 ],
+			'y'    => [ 'Boven / onder (%)', 0, 100, 1 ],
+			'zoom' => [ 'Inzoomen (%)', 100, 200, 5 ],
+		] as $as => [ $label, $min, $max, $stap ] ) {
+			$this->add_control( "film_{$as}_mobiel", [
+				'label'      => $label,
+				'type'       => $cm::SLIDER,
+				'size_units' => [ '%' ],
+				'range'      => [ '%' => [ 'min' => $min, 'max' => $max, 'step' => $stap ] ],
+				'default'    => [ 'unit' => '%', 'size' => '' ],
+				'condition'  => [ 'film_tonen' => 'yes' ],
+			] );
+		}
 		$this->end_controls_section();
 
 		// Scrollhint onderaan de hero
@@ -306,10 +342,12 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 		$film_link = ( $s['film_bron'] ?? 'bestand' ) === 'url';
 		$film_url  = $film_link ? '' : (string) ( $s['film']['url'] ?? '' );
 		$film_emb  = $film_link ? nk_video_embed_url( (string) ( $s['film_link'] ?? '' ) ) : '';
+		// Doorlopend: hero.js zet de video rechts op brede schermen in de achtergrond (één video, één download).
+		$doorlopend = ( $s['film_tonen'] ?? '' ) === 'yes' && $film_url !== '' && ( $s['film_doorlopend'] ?? 'yes' ) === 'yes';
 		?>
-		<section class="nk-hero nk-volle-breedte">
+		<section class="nk-hero nk-volle-breedte<?php echo $doorlopend ? ' nk-hero--doorlopend' : ''; ?>"<?php echo $doorlopend ? ' data-nk-doorlopend' : ''; ?>>
 			<div class="nk-hero__beeld" aria-hidden="true">
-				<?php if ( $video_url ) : ?>
+				<?php if ( $video_url && ! $doorlopend ) : ?>
 					<video class="nk-hero__video" muted loop playsinline preload="none"
 						<?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>
 						data-src="<?php echo esc_url( $video_url ); ?>"></video>
@@ -377,6 +415,13 @@ class NK_Widget_Hero extends \Elementor\Widget_Base {
 						$kader( $s['film_y'] ?? null, 0, 100, 50 ) / 100,
 						$kader( $s['film_zoom'] ?? null, 100, 200, 100 ) / 100
 					);
+					// Uitsnede op mobiel: alleen de ingevulde waarden, als --film-x-m enz. (hero.css).
+					foreach ( [ 'x' => [ 0, 100 ], 'y' => [ 0, 100 ], 'zoom' => [ 100, 200 ] ] as $as => [ $min, $max ] ) {
+						$waarde = $s[ "film_{$as}_mobiel" ] ?? null;
+						if ( is_array( $waarde ) && is_numeric( $waarde['size'] ?? null ) ) {
+							$film_stijl .= sprintf( ';--film-%s-m:%s', $as, $kader( $waarde, $min, $max, $min ) / 100 );
+						}
+					}
 					?>
 					<figure class="nk-hero__film" data-nk-film style="<?php echo esc_attr( $film_stijl ); ?>">
 						<div class="nk-hero__filmbeeld">

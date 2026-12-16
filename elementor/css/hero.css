@@ -338,6 +338,40 @@
     --film-rechts: max(var(--zijmarge), (100vw - 1200px) / 2);
   }
 }
+/* Doorlopend (hero.js, is-doorlopend vanaf 1181px): de video staat in .nk-hero__beeld en vult
+   de hele hero. Links van de schuine lijn donker achter de tekst, rechts helder; het vlak rechts
+   is een doorkijk met alleen de rode lijn en het verloop voor het bijschrift. De schuine kant
+   ligt waar het vlak begint: links van de container + zijmarge + 664px (zie .nk-hero__film). */
+@media (min-width: 1181px) {
+  .nk-hero.is-doorlopend {
+    --nk-film-links: calc(max(0px, (100% - var(--max-width)) / 2) + var(--zijmarge) + 664px);
+  }
+  .nk-hero.is-doorlopend .nk-hero__beeld video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: calc(var(--film-x, .5) * 100%) calc(var(--film-y, .5) * 100%);
+    transform: scale(var(--film-zoom, 1));
+    transform-origin: calc(var(--film-x, .5) * 100%) calc(var(--film-y, .5) * 100%);
+  }
+  .nk-hero.is-doorlopend .nk-hero__beeld::after {
+    --schuin: 96px;
+    background: linear-gradient(90deg, rgba(32, 39, 46, .94) 0%, rgba(32, 39, 46, .86) 70%, rgba(32, 39, 46, .7) 100%);
+    clip-path: polygon(0 0, calc(var(--nk-film-links) + var(--schuin)) 0, var(--nk-film-links) 100%, 0 100%);
+  }
+  .nk-hero.is-doorlopend .nk-hero__film { background: none; }
+  .nk-hero.is-doorlopend .nk-hero__film::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--nk-rood);
+    clip-path: polygon(var(--schuin) 0, calc(var(--schuin) + var(--lijn)) 0, var(--lijn) 100%, 0 100%);
+  }
+  .nk-hero.is-doorlopend .nk-hero__filmbeeld { background: none; }
+}
+
 /* Laag scherm: de hero past niet en de hint plakt onderaan het scherm, over de
    tekst heen. Dan alleen het rode vierkant (48px), in de tussenruimte (64px) tussen
    de tekstkolom (600px) en de video. */
@@ -370,6 +404,14 @@
   .nk-hero__film { max-width: min(760px, calc(100% - 72px)); }
   .nk-hero__binnen { min-height: 640px; padding-block: var(--nk-kop-boven) 128px; }
   .nk-hero__titel { font-size: 72px; }
+}
+
+/* Uitsnede op mobiel (widget, "Uitsnede op mobiel"): overschrijft per as de gewone uitsnede.
+   Op .nk-hero__filmbeeld gezet, zodat video en iframe daarbinnen de mobiele waarde erven. */
+@media (max-width: 768px) {
+  .nk-hero__film[style*="--film-x-m"] .nk-hero__filmbeeld { --film-x: var(--film-x-m); }
+  .nk-hero__film[style*="--film-y-m"] .nk-hero__filmbeeld { --film-y: var(--film-y-m); }
+  .nk-hero__film[style*="--film-zoom-m"] .nk-hero__filmbeeld { --film-zoom: var(--film-zoom-m); }
 }
 
 @media (max-width: 768px) {
