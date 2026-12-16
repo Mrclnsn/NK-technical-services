@@ -294,6 +294,10 @@
     if (veld.type === 'file') return controleerBestanden(veld);
 
     if (soort === 'aanvraag') {
+      if (naam === 'anders') {
+        var keuzeAnders = form.querySelector('[name="keuze"]:checked');
+        return keuzeAnders && keuzeAnders.value === 'anders' && !waarde ? 'Vertel kort wat er speelt.' : '';
+      }
       if (naam === 'locatie' && !waarde) return 'Vul de plaats of locatie in.';
       if (naam === 'telefoon') {
         if (!waarde) return 'Vul je telefoonnummer in, dan kan ik je bellen.';
@@ -360,11 +364,25 @@
     if (input.name === 'keuze') {
       zetFout(form, 'keuze', '');
       werkSamenvattingBij(form);
+      // Afvangoptie: meteen in het tekstveld verder typen; bij een andere keuze de fout weg.
+      var anders = form.querySelector('[name="anders"]');
+      if (anders) {
+        if (input.value === 'anders') anders.focus();
+        else zetFout(form, 'anders', '');
+      }
     }
     if (input.name === 'contactvia') {
       var mail = form.querySelector('[name="email"]');
       if (mail && mail.hasAttribute('aria-invalid')) zetFout(form, 'email', controleerVeld(form, mail));
     }
+  });
+
+  // Samenvatting bijwerken terwijl iemand de afvangoptie invult.
+  doc.addEventListener('input', function (e) {
+    var veld = e.target;
+    if (veld.name !== 'anders' || !veld.form || !veld.form.hasAttribute('data-nk-formulier')) return;
+    werkSamenvattingBij(veld.form);
+    if (veld.hasAttribute('aria-invalid') && veld.value.trim()) zetFout(veld.form, 'anders', '');
   });
 
   // Validatie bij verlaten van een veld (alleen als er al iets is ingevuld of er al een fout staat).
@@ -389,6 +407,8 @@
   function werkSamenvattingBij(form) {
     var gekozen = form.querySelector('[name="keuze"]:checked');
     var titel = gekozen ? gekozen.getAttribute('data-titel') : '';
+    var anders = form.querySelector('[name="anders"]');
+    if (gekozen && gekozen.value === 'anders' && anders && anders.value.trim()) titel = 'Anders: ' + anders.value.trim();
     Array.prototype.forEach.call(form.querySelectorAll('[data-nk-samenvatting]'), function (el) {
       el.textContent = titel;
     });
